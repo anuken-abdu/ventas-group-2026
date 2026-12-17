@@ -33,6 +33,21 @@ $$('[data-back]').forEach(function(b){
 });
 if(document.body.querySelector('.car-page'))navbar.classList.add('scrolled');
 
+
+/* ---------- видео на главной: грузится после страницы ---------- */
+(function(){
+  var hv=$('.hero-video');if(!hv)return;
+  var rm=window.matchMedia('(prefers-reduced-motion:reduce)').matches,sd=navigator.connection&&navigator.connection.saveData;
+  if(rm||sd)return;
+  function start(){
+    hv.muted=true;hv.setAttribute('muted','');hv.setAttribute('autoplay','');
+    hv.src=window.matchMedia('(max-width:768px)').matches?hv.dataset.m:hv.dataset.d;
+    hv.addEventListener('playing',function(){hv.classList.add('on');},{once:true});
+    var p=hv.play();if(p&&p.catch)p.catch(function(){});
+  }
+  if(document.readyState==='complete')setTimeout(start,150);else window.addEventListener('load',function(){setTimeout(start,150);});
+})();
+
 /* ---------- меню ---------- */
 var burger=$('#burger'),drawer=$('#drawer'),dbg=$('#drawerBg');
 function openDrawer(){burger.classList.add('open');drawer.classList.add('on');dbg.classList.add('on');document.body.style.overflow='hidden';}

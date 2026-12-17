@@ -64,7 +64,7 @@ def head(L, title, desc, canonical, alts, jsonld, css_v, preload=None):
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 <link rel="canonical" href="{canonical}" />
 {links}<meta name="theme-color" content="#0A0A0A" />
-<link rel="icon" href="/images/logo.jpg" type="image/jpeg" />
+<link rel="icon" href="/images/icon-192.png" type="image/png" />
 <link rel="apple-touch-icon" href="/images/icon-192.png" />
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt" />
@@ -108,7 +108,7 @@ def navbar(L, alts, home):
     dl = ''.join(f'<li><a href="{h}#{a}" class="d-link">{t[k]}</a></li>' for a, k in [('services', 'nav_services'), ('about', 'nav_about'), ('partners', 'nav_partners'), ('faq', 'nav_faq'), ('contacts', 'nav_contacts')])
     return f'''<nav class="navbar" id="navbar">
   <div class="nav-inner">
-    <a href="{home_url(L)}" class="nav-logo" aria-label="Ventas Group"><img src="/images/logo.jpg" alt="Ventas Group" class="logo-img" width="106" height="44" /></a>
+    <a href="{home_url(L)}" class="nav-logo" aria-label="Ventas Group"><img src="/images/logo.png" alt="Ventas Group" class="logo-img" width="128" height="44" /></a>
     <ul class="nav-links">{nav}</ul>
     <div class="nav-actions">
       {lang_menu(L, alts)}
@@ -150,7 +150,7 @@ def car_block(L, car, active, heading='h3', link=True):
       <img class="gal-img" src="{imgs[0]}" alt="{E(alt)}" {'' if not link else 'loading="lazy" '}width="800" height="500" />
       <div class="gal-zoom">{ic('zoom')}</div>
     </div>
-    <div class="gal-thumbs">{thumbs}</div>
+    <div class="gal-thumbs" style="--n:{car['n']}">{thumbs}</div>
   </div>
   <div>
     <{heading} class="car-name">{name}</{heading}>
@@ -188,7 +188,6 @@ def contacts(L):
     <div class="contact-grid">
       <div>
         <div class="sec-head" style="margin-bottom:20px">
-          <p class="eyebrow">{t['c_eyebrow']}</p>
           <h2 class="sec-title">{t['c_title']}</h2>
         </div>
         <div class="contact-list">
@@ -221,7 +220,7 @@ def footer(L, home, js_v):
   <div class="container">
     <div class="footer-top">
       <div class="footer-brand">
-        <img src="/images/logo.jpg" alt="Ventas Group" class="footer-logo" loading="lazy" width="101" height="42" />
+        <img src="/images/logo.png" alt="Ventas Group" class="footer-logo" loading="lazy" width="122" height="42" />
         <p>{t['footer_tag']}</p>
       </div>
       <nav class="footer-nav">{nav}</nav>
@@ -263,7 +262,7 @@ def org_ld(L):
     t = I[L['code']]
     return {
         '@type': ['AutoRental', 'LocalBusiness'], '@id': SITE + '/#org', 'name': 'Ventas Group',
-        'url': SITE + '/', 'logo': SITE + '/images/logo.jpg', 'image': SITE + '/images/hero-desktop.jpg',
+        'url': SITE + '/', 'logo': SITE + '/images/logo.png', 'image': SITE + '/images/hero-desktop.jpg',
         'description': t['about_text'], 'telephone': PHONE, 'email': EMAIL,
         'address': {'@type': 'PostalAddress', 'addressLocality': 'Astana', 'addressCountry': 'KZ'},
         'areaServed': {'@type': 'City', 'name': 'Astana'},
@@ -317,18 +316,19 @@ def build_home(L, css_v, js_v):
         mt = ''.join(f'<button class="model-tab{" active" if mi == 0 else ""}" data-car="{c["i"]}">{c["tab"]}</button>' for mi, c in enumerate(lst))
         cars = ''.join(car_block(L, c, mi == 0) for mi, c in enumerate(lst))
         panels += f'<div class="cat-panel{" active" if ci == 0 else ""}" data-cat="{cid}"><div class="model-tabs">{mt}</div>{cars}</div>'
-    adv = ''.join(f'<div class="adv-item">{ic(i)}<h3>{t[k + "t"]}</h3><p>{t[k + "d"]}</p></div>' for i, k in [('car', 'adv1'), ('users', 'adv2'), ('doc', 'adv3'), ('clock', 'adv4')])
-    svc = ''.join(f'<div class="svc-card">{ic(i)}<h3>{t[k + "t"]}</h3><p>{t[k + "d"]}</p></div>' for i, k in [('plane', 'svc1'), ('star', 'svc2'), ('flag', 'svc3')])
-    facts = ''.join(f'<li>{ic("check")}<span>{t[k]}</span></li>' for k in ['f1', 'f2', 'f3', 'f4', 'f5'])
-    exp = ''.join(f'<li>{ic("award")}<span>{t[k]}</span></li>' for k in ['e1', 'e2', 'e3', 'e4', 'e5', 'e6'])
-    logos = ''.join(f'<a href="{u}" target="_blank" rel="noopener" class="logo-item"><img src="/partners/{f}" alt="{E(n)}" loading="lazy" width="140" height="64" /></a>' for u, f, n in PARTNERS)
+    adv = ''.join(f'<div class="adv-item"><h3>{t[k + "t"]}</h3><p>{t[k + "d"]}</p></div>' for k in ['adv1', 'adv2', 'adv3', 'adv4'])
+    svc = ''.join(f'<div class="svc-card"><img src="/images/{img}.jpg" alt="{E(t[k + "t"])}" loading="lazy" width="960" height="600" /><div class="svc-body"><h3>{t[k + "t"]}</h3><p>{t[k + "d"]}</p></div></div>' for img, k in [('svc-transfer', 'svc1'), ('svc-vip', 'svc2'), ('svc-events', 'svc3')])
+    facts = ''.join(f'<li><span>{t[k]}</span></li>' for k in ['f1', 'f2', 'f3', 'f4', 'f5'])
+    exp = ''.join(f'<li><span>{t[k]}</span></li>' for k in ['e1', 'e2', 'e3', 'e4', 'e5', 'e6'])
+    logos = ''.join(f'<a href="{u}" target="_blank" rel="noopener" class="logo-item{" dark" if f in ("kostanay-minerals.png",) else ""}"><img src="/partners/{f}" alt="{E(n)}" loading="lazy" width="150" height="52" /></a>' for u, f, n in PARTNERS)
     body = head(L, t['meta_title'], t['meta_desc'], home_url(L, True), alts, ld, css_v) + navbar(L, alts, True) + f'''
 <header class="hero" id="top">
   <div class="hero-media">
     <picture>
-      <source media="(max-width:768px)" srcset="/images/hero-mobile.jpg" />
-      <img src="/images/hero-desktop.jpg" alt="{E(t['hero_alt'])}" fetchpriority="high" width="1672" height="941" />
+      <source media="(max-width:768px)" srcset="/images/hero-poster-mobile.jpg" />
+      <img src="/images/hero-poster-desktop.jpg" alt="{E(t['hero_alt'])}" fetchpriority="high" width="1600" height="900" />
     </picture>
+    <video class="hero-video" muted loop playsinline preload="none" aria-hidden="true" data-d="/images/hero-desktop.mp4" data-m="/images/hero-mobile.mp4"></video>
   </div>
   <div class="hero-shade"></div>
   <div class="hero-inner">
@@ -340,12 +340,11 @@ def build_home(L, css_v, js_v):
   </div>
 </header>
 
-<section class="sec sec-alt"><div class="container"><div class="adv">{adv}</div></div></section>
+<section class="adv-sec"><div class="container"><div class="adv">{adv}</div></div></section>
 
 <section class="sec" id="fleet">
   <div class="container">
     <div class="sec-head center">
-      <p class="eyebrow">{t['fleet_eyebrow']}</p>
       <h2 class="sec-title">{t['fleet_title']}</h2>
       <p class="sec-desc">{t['fleet_desc']}</p>
     </div>
@@ -357,14 +356,14 @@ def build_home(L, css_v, js_v):
 
 <section class="sec sec-alt" id="services">
   <div class="container">
-    <div class="sec-head center"><p class="eyebrow">{t['svc_eyebrow']}</p><h2 class="sec-title">{t['svc_title']}</h2></div>
+    <div class="sec-head center"><h2 class="sec-title">{t['svc_title']}</h2></div>
     <div class="svc">{svc}</div>
   </div>
 </section>
 
 <section class="sec" id="about">
   <div class="container">
-    <div class="sec-head"><p class="eyebrow">{t['about_eyebrow']}</p><h2 class="sec-title">Ventas Group</h2></div>
+    <div class="sec-head"><h2 class="sec-title">{t['about_eyebrow']}</h2></div>
     <p class="about-lead">{t['about_text']}</p>
     <div class="about-grid">
       <div>
@@ -387,7 +386,7 @@ def build_home(L, css_v, js_v):
 
 <section class="sec sec-alt" id="partners">
   <div class="container">
-    <div class="sec-head center"><p class="eyebrow">{t['p_eyebrow']}</p><h2 class="sec-title">{t['p_title']}</h2><p class="sec-desc">{t['p_desc']}</p></div>
+    <div class="sec-head center"><h2 class="sec-title">{t['p_title']}</h2><p class="sec-desc">{t['p_desc']}</p></div>
     <div class="logos">{logos}</div>
     <p class="partners-note">{t['p_note']}</p>
   </div>
@@ -395,7 +394,7 @@ def build_home(L, css_v, js_v):
 
 <section class="sec" id="faq">
   <div class="container">
-    <div class="sec-head center"><p class="eyebrow">{t['faq_eyebrow']}</p><h2 class="sec-title">{t['faq_title']}</h2></div>
+    <div class="sec-head center"><h2 class="sec-title">{t['faq_title']}</h2></div>
     {faq_html(faq)}
   </div>
 </section>
