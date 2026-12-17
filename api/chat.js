@@ -2,9 +2,24 @@
 // Необязательно: TG_BOT_TOKEN + TG_CHAT_ID — заявки из чата дублируются в Telegram.
 import { KB } from './_kb.js';
 import { getRates } from './_rates.js';
+import { localReply } from './_local.js';
 
-const MODEL = process.env.AI_MODEL || 'anthropic/claude-haiku-5.5';
-const GATEWAY = 'https://ai-gateway.vercel.sh/v1/chat/completions';
+// Порядок: бесплатный Groq (GROQ_API_KEY) -> бесплатный Gemini (GEMINI_API_KEY) -> Vercel AI Gateway (если оплачен) -> встроенный консультант.
+function providers(request) {
+  const list = [];
+  if (process.env.GROQ_API_KEY) {
+    const models = (process.env.GROQ_MODEL || 'openai/gpt-oss-120b,llama-3.3-70b-versatile,qwen/qwen3-32b').split(',');
+    for (const m of models) list.push({ name: 'groq:' + m, url: 'https://api.groq.com/openai/v1/chat/completions', key: process.env.GROQ_API_KEY, model: m.trim(), extra: m.includes('gpt-oss') ? { reasoning_effort: 'low' } : m.includes('qwen3') ? { reasoning_format: 'hidden' } : {} });
+  }
+  if (process.env.GEMINI_API_KEY) {
+    list.push({ name: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL || 'gemini-flash-lite-latest', extra: {} });
+  }
+  if (process.env.USE_VERCEL_AI === '1') {
+    const t = process.env.AI_GATEWAY_API_KEY || request.headers.get('x-vercel-oidc-token') || process.env.VERCEL_OIDC_TOKEN;
+    if (t) list.push({ name: 'vercel', url: 'https://ai-gateway.vercel.sh/v1/chat/completions', key: t, model: process.env.AI_MODEL || 'anthropic/claude-haiku-5.5', extra: {} });
+  }
+  return list;
+}
 const LANG_NAMES = { ru: 'русский', kz: 'казахский', en: 'английский', zh: 'китайский (упрощённый)', ja: 'японский' };
 const hits = new Map(); // ограничение частоты по IP
 
@@ -93,20 +108,24 @@ export async function POST(request) {
     .map((m) => ({ role: m.role, content: m.content.slice(0, 1500) }));
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return new Response('no message', { status: 400 });
 
-  const token = process.env.AI_GATEWAY_API_KEY || request.headers.get('x-vercel-oidc-token') || process.env.VERCEL_OIDC_TOKEN;
-  if (!token) return new Response('ai not configured', { status: 500 });
-
   const rates = await getRates().catch(() => null);
-  const upstream = await fetch(GATEWAY, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, stream: true, max_tokens: 700, temperature: 0.4,
-      messages: [{ role: 'system', content: systemPrompt({ lang, cur, page, rates }) }, ...msgs] }),
-  });
-  if (!upstream.ok || !upstream.body) {
-    console.error('gateway', upstream.status, await upstream.text().catch(() => ''));
-    return new Response('ai error', { status: 502 });
+  const textHeaders = { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
+  const local = () => new Response(localReply({ lang, page, messages: msgs }), { headers: textHeaders });
+
+  let upstream = null;
+  const sys = systemPrompt({ lang, cur, page, rates });
+  for (const p of providers(request)) {
+    try {
+      const r = await fetch(p.url, {
+        method: 'POST', signal: AbortSignal.timeout(15000),
+        headers: { Authorization: `Bearer ${p.key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: p.model, stream: true, max_tokens: 900, temperature: 0.4, ...p.extra, messages: [{ role: 'system', content: sys }, ...msgs] }),
+      });
+      if (r.ok && r.body) { upstream = r; break; }
+      console.warn('ai provider failed', p.name, r.status, (await r.text().catch(() => '')).slice(0, 300));
+    } catch (e) { console.warn('ai provider error', p.name, e.message); }
   }
+  if (!upstream) return local();
 
   const enc = new TextEncoder();
   const stream = new ReadableStream({
@@ -130,6 +149,7 @@ export async function POST(request) {
             } catch {}
           }
         }
+        if (!full.trim()) controller.enqueue(enc.encode(localReply({ lang, page, messages: msgs })));
         const m = full.match(/<lead>([\s\S]*?)<\/lead>/);
         if (m) await notifyTelegram(m[1].trim(), lang);
       } catch (e) {
@@ -139,5 +159,5 @@ export async function POST(request) {
       }
     },
   });
-  return new Response(stream, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+  return new Response(stream, { headers: textHeaders });
 }

@@ -17,7 +17,15 @@ python3 _build/build.py
 
 Сгенерированные файлы (`index.html`, `kz/`, `en/`, `zh/`, `ja/`, `cars/`, `sitemap.xml`, `robots.txt`, `llms.txt`, `api/_kb.js`) руками не править.
 
-## Переменные окружения Vercel (необязательные)
-- `TG_BOT_TOKEN`, `TG_CHAT_ID` — дублировать заявки из ИИ-чата в Telegram
-- `AI_MODEL` — другая модель для чата (по умолчанию `anthropic/claude-haiku-5.5`)
-- `AI_GATEWAY_API_KEY` — нужен только если сайт размещён не на Vercel
+## ИИ-чат — бесплатно
+Без настроек чат отвечает встроенным консультантом (`api/_local.js`): подбирает машины по запросу, показывает карточки и собирает заявку в WhatsApp. Ничего не стоит.
+
+Чтобы чат стал «умным», добавьте в Vercel (Settings → Environment Variables) бесплатный ключ, карта не нужна:
+- `GROQ_API_KEY` — ключ с console.groq.com (бесплатный план)
+- `GEMINI_API_KEY` — ключ с aistudio.google.com (бесплатный план), используется, если Groq недоступен
+
+Когда бесплатный лимит заканчивается, чат сам переключается на встроенного консультанта.
+
+Необязательно:
+- `TG_BOT_TOKEN`, `TG_CHAT_ID` — дублировать заявки из чата в Telegram
+- `USE_VERCEL_AI=1` — платный Vercel AI Gateway (нужна карта в Vercel)
