@@ -114,7 +114,12 @@ export async function POST(request) {
 
   const rates = await getRates().catch(() => null);
   const textHeaders = { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
-  const local = () => new Response(localReply({ lang, page, messages: msgs }), { headers: textHeaders });
+  const local = async () => {
+    const text = localReply({ lang, page, messages: msgs, rates, cur });
+    const m = text.match(/<lead>([\s\S]*?)<\/lead>/);
+    if (m) await notifyTelegram(m[1].trim(), lang);
+    return new Response(text, { headers: textHeaders });
+  };
 
   let upstream = null;
   const sys = systemPrompt({ lang, cur, page, rates });
@@ -129,7 +134,7 @@ export async function POST(request) {
       console.warn('ai provider failed', p.name, r.status, (await r.text().catch(() => '')).slice(0, 300));
     } catch (e) { console.warn('ai provider error', p.name, e.message); }
   }
-  if (!upstream) return local();
+  if (!upstream) return await local();
 
   const enc = new TextEncoder();
   const stream = new ReadableStream({
@@ -153,7 +158,7 @@ export async function POST(request) {
             } catch {}
           }
         }
-        if (!full.trim()) controller.enqueue(enc.encode(localReply({ lang, page, messages: msgs })));
+        if (!full.trim()) controller.enqueue(enc.encode(localReply({ lang, page, messages: msgs, rates, cur })));
         const m = full.match(/<lead>([\s\S]*?)<\/lead>/);
         if (m) await notifyTelegram(m[1].trim(), lang);
       } catch (e) {

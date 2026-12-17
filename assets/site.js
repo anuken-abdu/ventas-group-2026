@@ -192,5 +192,5 @@ function openChat(){
 }
 aiBtn.addEventListener('click',openChat);
 VG.openChat=openChat;
-try{if(sessionStorage.getItem('vg_chat_open')==='1')openChat();}catch(e){}
+try{if(sessionStorage.getItem('vg_chat_open')==='1'&&window.matchMedia('(min-width:769px)').matches)openChat();else sessionStorage.removeItem('vg_chat_open');}catch(e){}
 })();

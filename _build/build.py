@@ -526,7 +526,7 @@ def build_meta():
               services=[f'{ru[k + "t"]}: {ru[k + "d"]}' for k in ['svc1', 'svc2', 'svc3']],
               advantages=[f'{ru[k + "t"]}: {ru[k + "d"]}' for k in ['adv1', 'adv2', 'adv3', 'adv4']],
               partners=[n for _, _, n in PARTNERS],
-              cars=[dict(slug=c['slug'], name=c['name'], cls=ru[c['cls']], seats=c['pax'], bags=c['bags'], hour=c['p'][0], transfer=c['p'][1], day12h=c['p'][2],
+              cars=[dict(slug=c['slug'], tab=c['tab'], cls_l={l['code']: I[l['code']][c['cls']] for l in LANGS}, feat_l={l['code']: [I[l['code']][k] for _, k in c['sp'][2:]] for l in LANGS}, desc_l={l['code']: I[l['code']][c['desc']] for l in LANGS}, name=c['name'], cls=ru[c['cls']], seats=c['pax'], bags=c['bags'], hour=c['p'][0], transfer=c['p'][1], day12h=c['p'][2],
                          desc=ru[c['desc']], features=[ru[k] for _, k in c['sp'][2:]], url={a['code']: car_url(a, c, True) for a in LANGS}) for c in CARS])
     write('api/_kb.js', '// Сгенерировано _build/build.py — не редактировать вручную\nexport const KB = ' + json.dumps(kb, ensure_ascii=False, indent=1) + ';\n')
 

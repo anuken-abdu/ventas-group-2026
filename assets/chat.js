@@ -65,6 +65,15 @@ function build(){
   el.w=w;el.body=w.querySelector('.chat-b');el.chips=w.querySelector('.chips');el.form=w.querySelector('form');
   el.ta=w.querySelector('textarea');el.send=w.querySelector('.chat-send');
   w.querySelector('.chat-x').addEventListener('click',close);
+  /* переход по ссылке на странице сайта (Подробнее, название машины): закрываем чат, чтобы страница открылась */
+  w.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
+    var href=a.getAttribute('href')||'';
+    if(href.charAt(0)==='/'||href.indexOf(location.origin)===0){
+      ss('vg_chat_open',null);document.body.classList.remove('chat-lock');w.classList.remove('on');
+      if(history.state&&history.state.vgChat){e.preventDefault();location.replace(a.href);}
+    }
+  });
   w.querySelector('.chat-new').addEventListener('click',reset);
   el.form.addEventListener('submit',function(e){e.preventDefault();submit();});
   el.ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&window.matchMedia('(min-width:769px)').matches){e.preventDefault();submit();}});
