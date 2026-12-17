@@ -128,7 +128,7 @@ if(VG.cur&&VG.cur!=='KZT'){
   if(fresh)use(cached.d);
   else{
     if(box){box.textContent=T.rate_wait;box.classList.add('on');}
-    fetch('/api/rates').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){store('vg_rates',JSON.stringify({t:Date.now(),d:d}));use(d);})
+    fetch('/api/rates/').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){store('vg_rates',JSON.stringify({t:Date.now(),d:d}));use(d);})
     .catch(function(){if(cached)use(cached.d);else if(box){box.textContent=T.rate_fail;box.classList.add('on');}});
   }
 }

@@ -87,7 +87,7 @@ function ask(){
   busy=true;el.send.disabled=true;
   var bub=addBubble('bot typing','…');scroll();
   var full='';
-  fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+  fetch('/api/chat/',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({lang:VG.lang,cur:VG.cur,page:location.pathname,messages:history_.slice(-16)})})
   .then(function(r){
     if(!r.ok||!r.body)throw new Error('http '+r.status);
