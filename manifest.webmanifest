@@ -1,0 +1,28 @@
+{
+ "name": "Ventas Group — аренда авто с водителем",
+ "short_name": "Ventas Group",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#0A0A0A",
+ "theme_color": "#0A0A0A",
+ "lang": "ru",
+ "icons": [
+  {
+   "src": "/images/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/images/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/images/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
