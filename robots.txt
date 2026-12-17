@@ -2,77 +2,96 @@
 User-agent: Googlebot
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: GPTBot
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: Claude-User
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: Perplexity-User
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: Applebot
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: YandexBot
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: DuckAssistBot
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: meta-externalagent
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: Bytespider
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: Baiduspider
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /stats/
 
 Sitemap: https://ventasgroup.kz/sitemap.xml

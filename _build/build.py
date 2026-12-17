@@ -484,8 +484,16 @@ def build_meta():
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + '\n'.join(urls) + '\n</urlset>\n')
 
     bots = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'YandexBot', 'DuckAssistBot', 'meta-externalagent', 'Bytespider', 'Baiduspider']
-    rb = ''.join(f'User-agent: {b}\nAllow: /\nDisallow: /api/\n\n' for b in bots)
-    write('robots.txt', f'# Ventas Group — открыто для поисковиков и ИИ-ассистентов\n{rb}User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\n')
+    rb = ''.join(f'User-agent: {b}\nAllow: /\nDisallow: /api/\nDisallow: /stats/\n\n' for b in bots)
+    write('robots.txt', f'# Ventas Group — открыто для поисковиков и ИИ-ассистентов\n{rb}User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /stats/\n\nSitemap: {SITE}/sitemap.xml\n')
+
+    # панель статистики (не индексируется, в карту сайта не входит)
+    names = {}
+    for a in LANGS:
+        names[home_url(a)] = 'Главная' + ('' if a is LANGS[0] else ' (' + a['code'].upper() + ')')
+        for c in CARS:
+            names[car_url(a, c)] = c['name'] + ('' if a is LANGS[0] else ' (' + a['code'].upper() + ')')
+    write('stats/index.html', open(os.path.join(ROOT, '_build', 'stats.html'), encoding='utf-8').read().replace('/*PAGES*/{}', json.dumps(names, ensure_ascii=False)))
 
     ru = I['ru']; en = I['en']
     lines = [f'# Ventas Group — аренда премиум автомобилей с водителем в Астане (Казахстан)', '',

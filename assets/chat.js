@@ -150,6 +150,7 @@ function open(){
   else el.ta.focus();
   scroll();
   if(typeof gtag==='function')gtag('event','ai_chat_open',{lang:VG.lang});
+  if(VG.hit)VG.hit('chat');
 }
 function close(fromPop){
   el.w.classList.remove('on');ss('vg_chat_open',null);

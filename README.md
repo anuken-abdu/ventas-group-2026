@@ -26,6 +26,12 @@ python3 _build/build.py
 
 Когда бесплатный лимит заканчивается, чат сам переключается на встроенного консультанта.
 
+## Telegram-бот отчётов и панель статистики
+- Панель: https://ventas-group.vercel.app/stats/ (пароль — переменная `STATS_PASSWORD`). Исходник `_build/stats.html`, собирается в `stats/index.html`.
+- Бот: `api/tg.js`. После добавления `TG_BOT_TOKEN` открыть `https://ventas-group.vercel.app/api/tg/?setup=1&key=ПАРОЛЬ` — включает вебхук, кнопки, описание и аватар.
+- Чтобы получать отчёты, отправьте боту пароль панели. Сюда же приходят заявки из ИИ-чата.
+- Учёт посетителей: `api/hit.js` (скрипт в `assets/site.js`), база Upstash Redis (`KV_REST_API_URL`, `KV_REST_API_TOKEN`), ключи с приставкой `vg:`.
+
 Необязательно:
-- `TG_BOT_TOKEN`, `TG_CHAT_ID` — дублировать заявки из чата в Telegram
+- `TG_CHAT_ID` — дополнительный чат для отчётов и заявок
 - `USE_VERCEL_AI=1` — платный Vercel AI Gateway (нужна карта в Vercel)

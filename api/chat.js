@@ -1,8 +1,9 @@
 // ИИ-консультант Ventas Group: Vercel AI Gateway (OIDC проекта или AI_GATEWAY_API_KEY), потоковый ответ текстом.
-// Необязательно: TG_BOT_TOKEN + TG_CHAT_ID — заявки из чата дублируются в Telegram.
+// Заявки из чата уходят в Telegram-бот отчётов (TG_BOT_TOKEN): во все чаты, подключённые паролем, и в TG_CHAT_ID.
 import { KB } from './_kb.js';
 import { getRates } from './_rates.js';
 import { localReply } from './_local.js';
+import { chats, redis, day } from './_stats.js';
 
 // Порядок: бесплатный Groq (GROQ_API_KEY) -> бесплатный Gemini (GEMINI_API_KEY) -> Vercel AI Gateway (если оплачен) -> встроенный консультант.
 function providers(request) {
@@ -82,14 +83,17 @@ ${cars}
 }
 
 async function notifyTelegram(lead, lang) {
-  const token = process.env.TG_BOT_TOKEN, chat = process.env.TG_CHAT_ID;
-  if (!token || !chat) return;
-  try {
-    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(4000),
-      body: JSON.stringify({ chat_id: chat, text: `Заявка из ИИ-чата ventasgroup.kz (${lang}):\n\n${lead}` }),
-    });
-  } catch (e) { console.warn('tg', e.message); }
+  const token = process.env.TG_BOT_TOKEN;
+  if (!token) return;
+  // получатели: чаты, подключённые паролем в боте отчётов, и TG_CHAT_ID
+  let list = [];
+  try { list = await chats(); } catch (e) {}
+  const text = `<b>Заявка из ИИ-чата</b> — ventasgroup.kz (${String(lang).toUpperCase()})\n\n${lead.replace(/[<>&]/g, '')}`;
+  await Promise.all(list.map((chat) => fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(4000),
+    body: JSON.stringify({ chat_id: chat, text, parse_mode: 'HTML', disable_web_page_preview: true }),
+  }).catch((e) => console.warn('tg', e.message))));
+  try { const d = day(0); await redis([['HINCRBY', 'd:' + d, 'lead', 1], ['EXPIRE', 'd:' + d, 60 * 60 * 24 * 400]]); } catch (e) {}
 }
 
 export async function POST(request) {
