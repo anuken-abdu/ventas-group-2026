@@ -143,6 +143,8 @@ export function localReply({ lang, page, messages }) {
   picks = picks.slice(0, 3);
 
   const parts = [];
+  const readyNow = !(!hasDate) && (flags.airport || flags.wedding || flags.group || flags.day || named.length || pax || pageCar);
+  if (readyNow && users.length > 1) intro = null;
   if (pax >= 5 && pax <= 7 && !named.length) parts.push(L.pax(pax, car(picks[0]).name));
   else if (intro) parts.push(intro);
   if (flags.price && picks.length > 1) {
