@@ -17,11 +17,37 @@ function rich(text){
   });
   return h;
 }
-function splitLead(text){
-  var i=text.indexOf('<lead>');
-  if(i===-1)return {text:text,lead:null};
-  var j=text.indexOf('</lead>',i);
-  return {text:(text.slice(0,i)+(j>-1?text.slice(j+7):'')).trim(),lead:j>-1?text.slice(i+6,j).trim():null,partial:j===-1};
+var CARS=VG.cars||[];
+function findCar(slug){for(var i=0;i<CARS.length;i++)if(CARS[i].s===slug)return CARS[i];return null;}
+/* разбор ответа: метки [[car:slug]], блок <lead>…</lead>; на лету прячем недописанные метки */
+function splitLead(text,final){
+  var lead=null,cars=[],i=text.indexOf('<lead>');
+  if(i>-1){var j=text.indexOf('</lead>',i);lead=j>-1?text.slice(i+6,j).trim():null;text=text.slice(0,i)+(j>-1?text.slice(j+7):'');}
+  text=text.replace(/\[\[car:([a-z0-9-]+)\]\]/g,function(_,s){if(cars.indexOf(s)===-1&&findCar(s))cars.push(s);return '';});
+  text=text.replace(/\[\[[^\]]*$/,'').replace(/<l?e?a?d?$/,'');
+  if(final&&!cars.length){ /* запасной вариант: модель назвала машины без меток */
+    var low=text.toLowerCase();
+    CARS.forEach(function(c){if(cars.length<3&&c.k.some(function(k){return low.indexOf(k.toLowerCase())>-1;}))cars.push(c.s);});
+  }
+  return {text:text.replace(/\n{3,}/g,'\n\n').trim(),lead:lead,cars:cars.slice(0,3)};
+}
+function addCars(slugs){
+  if(!slugs||!slugs.length)return;
+  var box=document.createElement('div');box.className='msg-cars'+(slugs.length===1?' one':'');
+  slugs.forEach(function(sl){
+    var c=findCar(sl);if(!c)return;
+    var price=VG.priceText||function(n){return n+' ₸';};
+    var wa=VG.waLink?VG.waLink((T.wa_car||'').replace('{name}',c.n)):'#';
+    var d=document.createElement('div');d.className='mc';
+    d.innerHTML='<a class="mc-img" href="'+c.u+'"><img src="'+c.img+'" alt="'+esc(c.n)+'" width="384" height="240" loading="lazy" /></a>'+
+      '<div class="mc-b"><a class="mc-n" href="'+c.u+'">'+esc(c.n)+'</a>'+
+      '<div class="mc-p"><span>'+esc(T.price_hour)+'</span><b>'+price(c.p[0])+'</b></div>'+
+      '<div class="mc-p"><span>'+esc(T.price_transfer)+'</span><b>'+price(c.p[1])+'</b></div>'+
+      '<div class="mc-p"><span>'+esc(T.price_day)+'</span><b>'+price(c.p[2])+'</b></div>'+
+      '<div class="mc-a"><a class="mc-more" href="'+c.u+'">'+esc(T.chat_more)+'</a><a class="mc-book" target="_blank" rel="noopener" href="'+wa+'">'+ic('wa')+'<span>'+esc(T.book)+'</span></a></div></div>';
+    box.appendChild(d);
+  });
+  el.body.appendChild(box);
 }
 
 function build(){
@@ -65,7 +91,7 @@ function render(){
   addBubble('bot',rich(T.chat_hello));
   history_.forEach(function(m){
     if(m.role==='user')addBubble('me',esc(m.content));
-    else{var p=splitLead(m.content);if(p.text)addBubble('bot',rich(p.text));if(p.lead)addWa(p.lead);}
+    else{var p=splitLead(m.content,true);if(p.text)addBubble('bot',rich(p.text));addCars(p.cars);if(p.lead)addWa(p.lead);}
   });
   el.chips.style.display=history_.length?'none':'flex';
   scroll();
@@ -104,8 +130,9 @@ function ask(){
   .then(function(){
     full=full.trim();
     if(!full)throw new Error('empty');
-    var p=splitLead(full);
+    var p=splitLead(full,true);
     bub.innerHTML=rich(p.text||'');if(!p.text)bub.remove();
+    addCars(p.cars);
     if(p.lead){addWa(p.lead);if(typeof gtag==='function')gtag('event','ai_chat_lead',{lang:VG.lang});}
     history_.push({role:'assistant',content:full});save();
   })

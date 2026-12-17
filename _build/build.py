@@ -219,8 +219,9 @@ def footer(L, home, js_v):
     nav = ''.join(f'<a href="{h}#{a}">{t[k]}</a>' for a, k in [('fleet', 'nav_fleet'), ('services', 'nav_services'), ('about', 'nav_about'), ('partners', 'nav_partners'), ('faq', 'nav_faq'), ('contacts', 'nav_contacts')])
     keys = ['rate_note', 'rate_to_kzt', 'rate_to_cur', 'rate_wait', 'rate_fail', 'cur_name_USD', 'cur_name_CNY', 'cur_name_JPY', 'cur_name_KZT',
             'chat_title', 'chat_sub', 'chat_hello', 'chat_ph', 'chat_send', 'chat_new', 'chat_wa', 'chat_err', 'chat_note', 'chips', 'close_aria',
-            'wa_default', 'wa_car', 'specs_show', 'specs_hide']
-    cfg = dict(lang=L['code'], cur=L['cur'], locale=L['locale'], wa=WA, home=home_url(L), cv=ver('assets/chat.js'), t={k: t[k] for k in keys})
+            'wa_default', 'wa_car', 'specs_show', 'specs_hide', 'price_hour', 'price_transfer', 'price_day', 'chat_more', 'book']
+    cfg = dict(lang=L['code'], cur=L['cur'], locale=L['locale'], wa=WA, home=home_url(L), cv=ver('assets/chat.js'), t={k: t[k] for k in keys},
+               cars=[dict(s=c['slug'], n=c['name'], k=[c['tab'], c['name']], img=f'/images/th/{c["pre"]}-01.jpg', p=c['p'], u=car_url(L, c), x=c['pax']) for c in CARS])
     return f'''<footer class="footer">
   <div class="container">
     <div class="footer-top">
@@ -517,7 +518,7 @@ def build_meta():
               services=[f'{ru[k + "t"]}: {ru[k + "d"]}' for k in ['svc1', 'svc2', 'svc3']],
               advantages=[f'{ru[k + "t"]}: {ru[k + "d"]}' for k in ['adv1', 'adv2', 'adv3', 'adv4']],
               partners=[n for _, _, n in PARTNERS],
-              cars=[dict(name=c['name'], cls=ru[c['cls']], seats=c['pax'], bags=c['bags'], hour=c['p'][0], transfer=c['p'][1], day12h=c['p'][2],
+              cars=[dict(slug=c['slug'], name=c['name'], cls=ru[c['cls']], seats=c['pax'], bags=c['bags'], hour=c['p'][0], transfer=c['p'][1], day12h=c['p'][2],
                          desc=ru[c['desc']], features=[ru[k] for _, k in c['sp'][2:]], url={a['code']: car_url(a, c, True) for a in LANGS}) for c in CARS])
     write('api/_kb.js', '// Сгенерировано _build/build.py — не редактировать вручную\nexport const KB = ' + json.dumps(kb, ensure_ascii=False, indent=1) + ';\n')
 

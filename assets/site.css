@@ -501,6 +501,25 @@ html:lang(zh-Hans) body,html:lang(ja) body{word-break:auto-phrase;line-break:str
 html:lang(zh-Hans) .about-lead{max-width:800px}
 .hero-title{max-width:16em;margin-left:auto;margin-right:auto}
 html:lang(zh-Hans) .hero-title,html:lang(ja) .hero-title{max-width:16em}
+.msg-cars{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none;flex-shrink:0}
+.msg-cars::-webkit-scrollbar{display:none}
+.mc{flex:0 0 264px;scroll-snap-align:start;background:var(--bg3);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.msg-cars.one .mc{flex-basis:min(300px,100%)}
+.mc-img img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block}
+.mc-b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.mc-n{font-family:var(--font-serif);font-size:16px;font-weight:700;line-height:1.3;color:var(--white);margin-bottom:4px}
+.mc-n:hover{color:var(--gold2)}
+.mc-p{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:5px 0;border-bottom:1px solid var(--border)}
+.mc-p span{color:var(--gray);font-weight:600}
+.mc-p b{color:var(--gold2);white-space:nowrap}
+.mc-a{display:flex;gap:8px;margin-top:auto;padding-top:8px}
+.mc-a a{flex:1;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;border-radius:10px;font-size:12.5px;font-weight:800;text-align:center}
+.mc-more{flex:0 0 auto!important;padding:0 12px;border:1.5px solid var(--border2);color:var(--white)}
+.mc-book{padding:0 10px}
+.mc-more:hover{border-color:var(--gold);color:var(--gold)}
+.mc-book{background:var(--wa);color:#fff}
+.mc-book .ic{width:15px;height:15px}
+html:lang(zh-Hans) .mc-n,html:lang(ja) .mc-n{font-family:inherit}
 body.chat-lock{overflow:hidden}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

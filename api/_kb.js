@@ -53,6 +53,7 @@ export const KB = {
  ],
  "cars": [
   {
+   "slug": "mercedes-s-class-w223",
    "name": "Mercedes-Benz S-Class W223",
    "cls": "Бизнес-класс, люкс",
    "seats": 4,
@@ -80,6 +81,7 @@ export const KB = {
    }
   },
   {
+   "slug": "mercedes-s-class-w222",
    "name": "Mercedes-Benz S-Class W222",
    "cls": "Бизнес-класс, люкс",
    "seats": 4,
@@ -107,6 +109,7 @@ export const KB = {
    }
   },
   {
+   "slug": "toyota-camry-80",
    "name": "Toyota Camry 80",
    "cls": "Бизнес-седан, комфорт",
    "seats": 4,
@@ -134,6 +137,7 @@ export const KB = {
    }
   },
   {
+   "slug": "toyota-camry-75",
    "name": "Toyota Camry 75",
    "cls": "Бизнес-седан, комфорт",
    "seats": 4,
@@ -161,6 +165,7 @@ export const KB = {
    }
   },
   {
+   "slug": "lexus-lx-600",
    "name": "Lexus LX 600",
    "cls": "Внедорожник, люкс",
    "seats": 7,
@@ -188,6 +193,7 @@ export const KB = {
    }
   },
   {
+   "slug": "lexus-lx-570",
    "name": "Lexus LX 570",
    "cls": "Внедорожник, люкс",
    "seats": 7,
@@ -215,6 +221,7 @@ export const KB = {
    }
   },
   {
+   "slug": "toyota-land-cruiser-300",
    "name": "Toyota Land Cruiser 300",
    "cls": "Внедорожник, премиум",
    "seats": 7,
@@ -242,6 +249,7 @@ export const KB = {
    }
   },
   {
+   "slug": "toyota-land-cruiser-200",
    "name": "Toyota Land Cruiser 200",
    "cls": "Внедорожник, премиум",
    "seats": 7,
@@ -269,6 +277,7 @@ export const KB = {
    }
   },
   {
+   "slug": "mercedes-v-class",
    "name": "Mercedes-Benz V-Class",
    "cls": "Минивэн, бизнес",
    "seats": 6,
@@ -296,6 +305,7 @@ export const KB = {
    }
   },
   {
+   "slug": "mercedes-sprinter",
    "name": "Mercedes-Benz Sprinter",
    "cls": "Микроавтобус на 16 мест",
    "seats": 16,
