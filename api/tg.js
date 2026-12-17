@@ -157,7 +157,7 @@ async function setup(req) {
   out.short = (await tg("setMyShortDescription", { short_description: "Отчёты сайта ventasgroup.kz: посетители, звонки, WhatsApp и статистика" })).ok;
   out.desc = (await tg("setMyDescription", { description: "Бот отчётов сайта ventasgroup.kz.\n\nСразу сообщает о новых посетителях сайта, нажатиях «Позвонить», WhatsApp и чате: устройство, город и откуда пришёл клиент.\n\nКнопки показывают статистику за сегодня, вчера, неделю и месяц.\n\nНажмите «Старт» и отправьте пароль от панели статистики." })).ok;
   try {
-    const img = await fetch("https://ventas-group.vercel.app/images/icon-512.png").then((r) => r.arrayBuffer());
+    const img = await fetch("https://ventas-group.vercel.app/images/bot-avatar.png").then((r) => r.arrayBuffer());
     const fd = new FormData();
     fd.append("photo", JSON.stringify({ type: "static", photo: "attach://avatar" }));
     fd.append("avatar", new Blob([img], { type: "image/png" }), "bot.png");
