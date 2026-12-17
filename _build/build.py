@@ -43,6 +43,11 @@ def nl2br(s):
     return '<br>'.join(E(x) for x in s.split('\n'))
 
 
+def lc(s):
+    # первая буква строчная, аббревиатуры (SUV) не трогаем
+    return s if len(s) > 1 and s[1].isupper() else s[:1].lower() + s[1:]
+
+
 def strip_tags(s):
     return re.sub(r'<[^>]+>', '', s).replace('\u00a0', ' ')
 
@@ -340,8 +345,6 @@ def build_home(L, css_v, js_v):
   </div>
 </header>
 
-<section class="adv-sec"><div class="container"><div class="adv">{adv}</div></div></section>
-
 <section class="sec" id="fleet">
   <div class="container">
     <div class="sec-head center">
@@ -353,6 +356,8 @@ def build_home(L, css_v, js_v):
     <div id="catalog">{panels}</div>
   </div>
 </section>
+
+<section class="adv-sec"><div class="container"><div class="adv">{adv}</div></div></section>
 
 <section class="sec sec-alt" id="services">
   <div class="container">
@@ -414,7 +419,7 @@ def build_car(L, car, css_v, js_v):
     desc = t['car_meta'].format(**f)
     sep = '、' if L['code'] in ('zh', 'ja') else ', '
     uses = sep.join(t[u] for u in car['uses'])
-    text = t['car_text'].format(name=car['name'], cls_l=t[car['cls']].lower() if L['code'] in ('ru', 'kz', 'en') else t[car['cls']], pax_l=pax.lower() if L['code'] != 'en' else pax, bags_l=bags.lower() if L['code'] != 'en' else bags, uses=uses)
+    text = t['car_text'].format(name=car['name'], cls_l=lc(t[car['cls']]) if L['code'] in ('ru', 'kz', 'en') else t[car['cls']], pax_l=pax.lower() if L['code'] != 'en' else pax, bags_l=bags.lower() if L['code'] != 'en' else bags, uses=uses)
     faq = [(t['car_q1'].format(**f), t['car_a1'].format(**fz)), (t['car_q2'].format(**f), t['car_a2'].format(**fz)), (t['car_q3'].format(**f), t['car_a3'].format(**fz))]
     url = car_url(L, car, True)
     ld = {'@context': 'https://schema.org', '@graph': [

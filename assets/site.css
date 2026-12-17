@@ -455,7 +455,7 @@ html:lang(zh-Hans) .hero-sub,html:lang(ja) .hero-sub,html:lang(zh-Hans) .eyebrow
 .hero-video.on{opacity:1}
 
 /* ===== ADVANTAGES (без иконок) ===== */
-.adv-sec{background:var(--bg2);border-bottom:1px solid var(--border)}
+.adv-sec{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
 .adv{gap:0}
 .adv-item,.adv-item:hover{background:none;border:none;border-radius:0;padding:48px 32px 48px 0}
 .adv-item+.adv-item{padding-left:32px;border-left:1px solid var(--border)}
@@ -493,6 +493,14 @@ html:lang(zh-Hans) .adv-item h3,html:lang(ja) .adv-item h3,html:lang(zh-Hans) .s
   .footer{padding-bottom:96px}
 }
 @media(min-width:769px){.footer-bot{padding-right:190px}}
+/* ===== ТЕКСТ: ровные строки без висящих слов ===== */
+h1,h2,h3,.hero-sub,.sec-desc,.car-class,.cta-title,.faq summary,.oc b{text-wrap:balance}
+p,li,.faq-a,.car-desc,.about-lead{text-wrap:pretty;hyphens:manual}
+.adv-item p,.partners-note,.svc-card p,.contact-cta p,.oc-p,.car-desc,.car-copy p,.faq-a{text-wrap:balance}
+html:lang(zh-Hans) body,html:lang(ja) body{word-break:auto-phrase;line-break:strict}
+html:lang(zh-Hans) .about-lead{max-width:800px}
+.hero-title{max-width:16em;margin-left:auto;margin-right:auto}
+html:lang(zh-Hans) .hero-title,html:lang(ja) .hero-title{max-width:16em}
 body.chat-lock{overflow:hidden}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

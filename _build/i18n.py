@@ -7,7 +7,7 @@ meta_desc='Аренда премиум автомобилей с водител�
 og_locale='ru_RU',
 nav_home='Главная', nav_fleet='Автопарк', nav_services='Услуги', nav_about='О компании', nav_partners='Партнёры', nav_faq='Вопросы', nav_contacts='Контакты',
 lang_aria='Язык', menu_aria='Меню', close_aria='Закрыть', up_aria='Наверх', back='Назад', prev_aria='Назад', next_aria='Вперёд',
-hero_title='Аренда премиум автомобилей\nс водителем в Астане',
+hero_title='Аренда премиум автомобилей с водителем в Астане',
 hero_sub='Седаны, внедорожники, минивэны, микроавтобусы',
 hero_alt='Премиум автомобиль с водителем в Астане — Ventas Group',
 hero_btn='Оставить заявку',
@@ -86,7 +86,7 @@ meta_desc='Астанада жүргізушімен премиум автомо
 og_locale='kk_KZ',
 nav_home='Басты бет', nav_fleet='Автопарк', nav_services='Қызметтер', nav_about='Компания туралы', nav_partners='Серіктестер', nav_faq='Сұрақтар', nav_contacts='Байланыс',
 lang_aria='Тіл', menu_aria='Мәзір', close_aria='Жабу', up_aria='Жоғары', back='Артқа', prev_aria='Артқа', next_aria='Алға',
-hero_title='Астанада жүргізушімен премиум\nавтомобиль жалдау',
+hero_title='Астанада жүргізушімен премиум автомобиль жалдау',
 hero_sub='Седандар, жол талғамайтындар, минивэндер, микроавтобустар',
 hero_alt='Астанада жүргізушімен премиум автомобиль — Ventas Group',
 hero_btn='Өтінім қалдыру',
@@ -163,7 +163,7 @@ meta_desc='Premium car rental with a professional driver in Astana, Kazakhstan: 
 og_locale='en_US',
 nav_home='Home', nav_fleet='Fleet', nav_services='Services', nav_about='About', nav_partners='Partners', nav_faq='FAQ', nav_contacts='Contacts',
 lang_aria='Language', menu_aria='Menu', close_aria='Close', up_aria='Back to top', back='Back', prev_aria='Previous', next_aria='Next',
-hero_title='Premium Car Rental\nwith Driver in Astana',
+hero_title='Premium Car Rental with Driver in Astana',
 hero_sub='Sedans, SUVs, minivans, minibuses',
 hero_alt='Premium car with driver in Astana — Ventas Group',
 hero_btn='Book Now',
@@ -240,7 +240,7 @@ meta_desc='哈萨克斯坦阿斯塔纳带专业司机的高端租车服务：奔
 og_locale='zh_CN',
 nav_home='首页', nav_fleet='车队', nav_services='服务', nav_about='关于我们', nav_partners='合作伙伴', nav_faq='常见问题', nav_contacts='联系方式',
 lang_aria='语言', menu_aria='菜单', close_aria='关闭', up_aria='返回顶部', back='返回', prev_aria='上一张', next_aria='下一张',
-hero_title='阿斯塔纳高端商务用车\n专业司机驾驶',
+hero_title='阿斯塔纳高端商务用车，专业司机驾驶',
 hero_sub='轿车、越野车、商务MPV、中巴',
 hero_alt='阿斯塔纳带司机的高端用车 — Ventas Group',
 hero_btn='立即预订',
@@ -317,7 +317,7 @@ meta_desc='カザフスタン・アスタナのプロドライバー付き高級
 og_locale='ja_JP',
 nav_home='ホーム', nav_fleet='車両一覧', nav_services='サービス', nav_about='会社概要', nav_partners='取引先', nav_faq='よくある質問', nav_contacts='お問い合わせ',
 lang_aria='言語', menu_aria='メニュー', close_aria='閉じる', up_aria='ページの先頭へ', back='戻る', prev_aria='前へ', next_aria='次へ',
-hero_title='アスタナの高級ハイヤー\nプロドライバー付き',
+hero_title='アスタナの高級ハイヤー、プロドライバー付き',
 hero_sub='セダン、SUV、ミニバン、マイクロバス',
 hero_alt='アスタナの運転手付き高級車 — Ventas Group',
 hero_btn='予約する',
@@ -387,6 +387,21 @@ chat_ph='ご質問を入力してください', chat_send='送信', chat_new='�
 chat_err='回答できませんでした。WhatsAppでお問い合わせください。すぐに返信します。', chat_note='AIは誤ることがあります。料金は担当者が確認します',
 chips=['空港での出迎え', '視察団の車両', 'Sクラスの料金は？', '1日貸切'],
 )
+
+# Типографика: короткие слова (в, с, и, на, по…) не остаются в конце строки, тире не переносится в начало строки
+import re as _re
+_short = _re.compile(r'(?<![\w-])([A-Za-zА-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]{1,2})\s+(?=\S)')
+def _typo(v):
+    if isinstance(v, str):
+        v = _short.sub(lambda m: m.group(1) + '\u00a0', v)
+        return v.replace(' —', '\u00a0—')
+    if isinstance(v, (list, tuple)):
+        return type(v)(_typo(x) for x in v)
+    return v
+for _l in ('ru', 'kz', 'en'):
+    for _k in list(I[_l]):
+        if _k not in ('og_locale',):
+            I[_l][_k] = _typo(I[_l][_k])
 
 # Казахский/англ. и т. п. — проверка, что ключи совпадают
 _base = set(I['ru'])
