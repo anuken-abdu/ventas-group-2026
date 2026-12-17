@@ -31,9 +31,18 @@ function splitLead(text,final){
   }
   return {text:text.replace(/\n{3,}/g,'\n\n').trim(),lead:lead,cars:cars.slice(0,3)};
 }
-function addCars(slugs){
+var HIDE={ru:'Скрыть машины',kz:'Көліктерді жасыру',en:'Hide cars',zh:'隐藏车辆',ja:'車を非表示'}[VG.lang]||'Скрыть машины';
+var lastCars='';
+/* карточки машин: те же, что в прошлом ответе, не повторяем; кнопка «Скрыть машины» убирает их насовсем */
+function addCars(slugs,idx){
   if(!slugs||!slugs.length)return;
+  var key=slugs.join();if(key===lastCars)return;lastCars=key;
+  var wrap=document.createElement('div');wrap.className='msg-cars-w';
+  var hb=document.createElement('button');hb.type='button';hb.className='mc-hide';hb.innerHTML=ic('x')+'<span>'+esc(HIDE)+'</span>';
+  hb.addEventListener('click',function(){wrap.remove();if(history_[idx]){history_[idx].hc=1;save();}});
+  wrap.appendChild(hb);
   var box=document.createElement('div');box.className='msg-cars'+(slugs.length===1?' one':'');
+  wrap.appendChild(box);
   slugs.forEach(function(sl){
     var c=findCar(sl);if(!c)return;
     var price=VG.priceText||function(n){return n+' ₸';};
@@ -47,7 +56,7 @@ function addCars(slugs){
       '<div class="mc-a"><a class="mc-more" href="'+c.u+'">'+esc(T.chat_more)+'</a><a class="mc-book" target="_blank" rel="noopener" href="'+wa+'">'+ic('wa')+'<span>'+esc(T.book)+'</span></a></div></div>';
     box.appendChild(d);
   });
-  el.body.appendChild(box);
+  el.body.appendChild(wrap);
 }
 
 function build(){
@@ -97,10 +106,10 @@ function addWa(text){
 function scroll(){el.body.scrollTop=el.body.scrollHeight;}
 function render(){
   el.body.innerHTML='';
-  addBubble('bot',rich(T.chat_hello));
-  history_.forEach(function(m){
+  addBubble('bot',rich(T.chat_hello));lastCars='';
+  history_.forEach(function(m,i){
     if(m.role==='user')addBubble('me',esc(m.content));
-    else{var p=splitLead(m.content,true);if(p.text)addBubble('bot',rich(p.text));addCars(p.cars);if(p.lead)addWa(p.lead);}
+    else{var p=splitLead(m.content,true);if(p.text)addBubble('bot',rich(p.text));if(!m.hc)addCars(p.cars,i);if(p.lead)addWa(p.lead);}
   });
   el.chips.style.display=history_.length?'none':'flex';
   scroll();
@@ -141,7 +150,7 @@ function ask(){
     if(!full)throw new Error('empty');
     var p=splitLead(full,true);
     bub.innerHTML=rich(p.text||'');if(!p.text)bub.remove();
-    addCars(p.cars);
+    addCars(p.cars,history_.length);
     if(p.lead){addWa(p.lead);if(typeof gtag==='function')gtag('event','ai_chat_lead',{lang:VG.lang});}
     history_.push({role:'assistant',content:full});save();
   })

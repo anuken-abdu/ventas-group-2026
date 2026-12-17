@@ -69,7 +69,7 @@ const FAMILY = [
   [/camry|камри|凯美瑞|カムリ/i, ['toyota-camry-80', 'toyota-camry-75']],
   [/lexus|лексус|(^|\s)лх(\s|$)|\blx\b|雷克萨斯|レクサス/i, ['lexus-lx-600', 'lexus-lx-570']],
   [/land cruiser|крузак|ленд ?крузер|陆地巡洋舰|陆巡|ランクル|ランドクルーザー/i, ['toyota-land-cruiser-300', 'toyota-land-cruiser-200']],
-  [/мерседес|mercedes|(^|\s)мерс(\s|$)|奔驰|メルセデス|ベンツ/i, ['mercedes-s-class-w223', 'mercedes-v-class', 'mercedes-sprinter']],
+  [/мерседес|mercedes|(^|[^а-яё])мерс[а-яё]*|мерин|бенц|\bbenz\b|奔驰|メルセデス|ベンツ/i, ['mercedes-s-class-w223', 'mercedes-s-class-w222', 'mercedes-v-class']],
   [/тойота|toyota|丰田|トヨタ/i, ['toyota-land-cruiser-300', 'toyota-camry-80']],
   [/седан|sedan|轿车|セダン/i, ['mercedes-s-class-w223', 'toyota-camry-80', 'mercedes-s-class-w222']],
   [/внедорожник|джип|\bsuv\b|jeep|越野|ＳＵＶ/i, ['lexus-lx-600', 'toyota-land-cruiser-300', 'lexus-lx-570']],
@@ -327,6 +327,8 @@ export function localReply({ lang, page, messages, rates, cur }) {
   const named = namedCars(last);
   const namedBefore = named.length ? named : namedCars(users.slice(0, -1).join('\n'));
 
+  // тема из прошлых сообщений (аэропорт, свадьба…) не перебивает машину, о которой уже идёт разговор
+  const tp = (k) => is(k) || (!namedBefore.length && is(k, all));
   const parts = [];
   let picks = [];
   const add = (s) => { if (s && !parts.includes(s)) parts.push(s); };
@@ -368,18 +370,19 @@ export function localReply({ lang, page, messages, rates, cur }) {
   } else if (pax > 16) { picks = ['mercedes-sprinter', 'mercedes-v-class']; add(L.big(pax)); }
   else if (pax > 7) { picks = ['mercedes-sprinter']; add(L.pax(pax, 'Mercedes-Benz Sprinter')); }
   else if (pax >= 5) { picks = ['mercedes-v-class', 'lexus-lx-600', 'toyota-land-cruiser-300']; add(L.pax(pax, 'Mercedes-Benz V-Class')); }
-  else if (is('wedding', all)) { picks = ['mercedes-s-class-w223', 'lexus-lx-600', 'toyota-land-cruiser-300']; if (!infoOnly) add(L.pick.wedding); }
-  else if (is('vip')) { picks = ['mercedes-s-class-w223', 'lexus-lx-600', 'mercedes-v-class']; add(L.vip); }
-  else if (is('group', all)) { picks = ['mercedes-v-class', 'mercedes-sprinter', 'mercedes-s-class-w223']; if (!infoOnly) add(L.pick.group); }
-  else if (is('airport', all)) { picks = ['toyota-camry-80', 'mercedes-s-class-w223', 'mercedes-v-class']; if (!infoOnly) add(L.pick.airport); }
-  else if (is('day', all)) { picks = ['mercedes-s-class-w222', 'lexus-lx-570', 'mercedes-v-class']; if (!infoOnly) add(L.pick.day); }
-  else if (is('fleet')) { picks = ['mercedes-s-class-w223', 'lexus-lx-600', 'mercedes-v-class']; add(L.pick.fleet); }
   else if (namedBefore.length && hours) { picks = [namedBefore[0]]; add(L.calcH(car(namedBefore[0]), hours, f)); }
+  else if (tp('wedding')) { picks = ['mercedes-s-class-w223', 'lexus-lx-600', 'toyota-land-cruiser-300']; if (!infoOnly) add(L.pick.wedding); }
+  else if (is('vip')) { picks = ['mercedes-s-class-w223', 'lexus-lx-600', 'mercedes-v-class']; add(L.vip); }
+  else if (tp('group')) { picks = ['mercedes-v-class', 'mercedes-sprinter', 'mercedes-s-class-w223']; if (!infoOnly) add(L.pick.group); }
+  else if (tp('airport')) { picks = ['toyota-camry-80', 'mercedes-s-class-w223', 'mercedes-v-class']; if (!infoOnly) add(L.pick.airport); }
+  else if (tp('day')) { picks = ['mercedes-s-class-w222', 'lexus-lx-570', 'mercedes-v-class']; if (!infoOnly) add(L.pick.day); }
+  else if (is('fleet')) { picks = ['mercedes-s-class-w223', 'lexus-lx-600', 'mercedes-v-class']; add(L.pick.fleet); }
+  else if (namedBefore.length) picks = namedBefore.slice(0, 2);
   if (is('price') && !focus.length) { add(L.priceAll(f)); if (!picks.length) picks = ['toyota-camry-75', 'mercedes-s-class-w223', 'mercedes-v-class']; }
 
   // ничего не поняли
   if (!parts.length) {
-    if (hasDate || pax) picks = ['toyota-camry-80', 'mercedes-s-class-w223', 'mercedes-v-class'];
+    if (hasDate || pax) { if (!picks.length) picks = namedBefore.length ? namedBefore.slice(0, 2) : ['toyota-camry-80', 'mercedes-s-class-w223', 'mercedes-v-class']; }
     else return L.unknown;
   }
 
@@ -394,6 +397,11 @@ export function localReply({ lang, page, messages, rates, cur }) {
     if (!hasDate) add(L.askDate);
     else if (!pax && !namedBefore.length) add(L.askPax);
   }
+
+  // те же карточки, что в прошлом ответе, не повторяем
+  const prevA = [...messages].reverse().find((m) => m.role === 'assistant');
+  const prev = prevA ? [...String(prevA.content).matchAll(/\[\[car:([a-z0-9-]+)\]\]/g)].map((x) => x[1]) : [];
+  if (picks.length && prev.length && picks.slice(0, 3).join() === prev.slice(0, 3).join() && !lead) picks = [];
 
   return parts.join(cjk ? '' : ' ') + (picks.length ? '\n' + picks.slice(0, 3).map((s) => `[[car:${s}]]`).join('\n') : '') + (lead ? '\n' + lead : '');
 }

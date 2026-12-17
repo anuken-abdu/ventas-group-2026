@@ -501,6 +501,10 @@ html:lang(zh-Hans) body,html:lang(ja) body{word-break:auto-phrase;line-break:str
 html:lang(zh-Hans) .about-lead{max-width:800px}
 .hero-title{max-width:16em;margin-left:auto;margin-right:auto}
 html:lang(zh-Hans) .hero-title,html:lang(ja) .hero-title{max-width:16em}
+.msg-cars-w{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.mc-hide{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--border2);border-radius:999px;background:var(--bg3);color:var(--gray2);font-size:13px;font-weight:600}
+.mc-hide .ic{width:12px;height:12px}
+.mc-hide:hover{border-color:var(--gold);color:var(--gold)}
 .msg-cars{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:2px 16px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none;flex-shrink:0}
 .msg-cars::-webkit-scrollbar{display:none}
 .mc{flex:0 0 264px;scroll-snap-align:start;background:var(--bg3);border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
