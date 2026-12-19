@@ -2,17 +2,18 @@
 // POST — обновления от Telegram (вебхук с секретом). GET ?setup=1&key=ПАРОЛЬ_ПАНЕЛИ — настройка бота: вебхук, кнопки, команды, описание, аватар.
 import crypto from "node:crypto";
 import { hasDB, redis, chats, addChat, delChat, tg, day, PANEL } from "./_stats.js";
+import { report as fraudReport } from "./_guard.js";
 
 const SITE = "https://ventasgroup.kz";
 const secret = () => crypto.createHash("sha256").update(String(process.env.TG_BOT_TOKEN) + "vg-hook").digest("hex").slice(0, 48);
 const eq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
-const B = { today: "Сегодня", yest: "Вчера", week: "Неделя", month: "Месяц", last: "Последние визиты", src: "Откуда приходят", panel: "Панель статистики", ban: "Блокировка" };
+const B = { today: "Сегодня", yest: "Вчера", week: "Неделя", month: "Месяц", last: "Последние визиты", src: "Откуда приходят", panel: "Панель статистики", ban: "Блокировка", fraud: "Скликивание" };
 const KEYBOARD = {
   keyboard: [
     [{ text: B.today }, { text: B.yest }, { text: B.week }],
-    [{ text: B.month }, { text: B.last }],
-    [{ text: B.src }, { text: B.ban }, { text: B.panel }],
+    [{ text: B.month }, { text: B.last }, { text: B.src }],
+    [{ text: B.fraud }, { text: B.ban }, { text: B.panel }],
   ],
   resize_keyboard: true, is_persistent: true, input_field_placeholder: "Выберите отчёт",
 };
@@ -23,9 +24,9 @@ const COMMANDS = [
   { command: "today", description: "Сегодня" }, { command: "yesterday", description: "Вчера" },
   { command: "week", description: "Последние 7 дней" }, { command: "month", description: "Последние 30 дней" },
   { command: "last", description: "Последние визиты" }, { command: "sources", description: "Откуда приходят клиенты" },
-  { command: "panel", description: "Панель статистики" }, { command: "ban", description: "IP для блокировки в рекламе" }, { command: "stop", description: "Отключить отчёты в этом чате" },
+  { command: "panel", description: "Панель статистики" }, { command: "fraud", description: "Защита от скликивания" }, { command: "ban", description: "IP для блокировки в рекламе" }, { command: "stop", description: "Отключить отчёты в этом чате" },
 ];
-const ACT = { "/today": "today", "/yesterday": "yest", "/week": "week", "/month": "month", "/last": "last", "/sources": "src", "/panel": "panel", "/ban": "ban" };
+const ACT = { "/today": "today", "/yesterday": "yest", "/week": "week", "/month": "month", "/last": "last", "/sources": "src", "/panel": "panel", "/ban": "ban", "/fraud": "fraud" };
 for (const k in B) ACT[B[k].toLowerCase()] = k;
 
 const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
@@ -98,6 +99,14 @@ async function onCallback(cq) {
   const answer = (text) => tg("answerCallbackQuery", { callback_query_id: cq.id, text, show_alert: false });
   if (!chat || !(await chats()).includes(chat)) return answer("Нет доступа");
   const [cmd, ip] = String(cq.data || "").split(/:(.+)/);
+  if (cmd === "banlist") { await reply(chat, await banList()); return answer(""); }
+  if (cmd === "unban" && IPRE.test(ip || "")) {
+    await redis([["SREM", "ban", ip], ["SREM", "autoban", ip]]);
+    const kb = ((cq.message.reply_markup || {}).inline_keyboard || []).filter((row) => !row.some((b) => /^unban:/.test(b.callback_data || "")));
+    kb.unshift([{ text: "IP разблокирован", callback_data: "noop:1" }]);
+    await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: kb } });
+    return answer("IP " + ip + " убран из списка. Если он уже в Google Ads, удалите его и там");
+  }
   if (cmd !== "ban" || !IPRE.test(ip || "")) return answer("Неизвестная команда");
   await redis([["SADD", "ban", ip]]);
   const kb = ((cq.message.reply_markup || {}).inline_keyboard || []).filter((row) => !row.some((b) => b.callback_data));
@@ -129,6 +138,7 @@ async function onUpdate(u) {
   }
   const a = ACT[low];
   if (a === "ban") return reply(chat, await banList());
+  if (a === "fraud") return reply(chat, await fraudReport());
   if (a === "today") return reply(chat, await period(0, 1, "Сегодня"));
   if (a === "yest") return reply(chat, await period(1, 1, "Вчера"));
   if (a === "week") return reply(chat, await period(0, 7, "Неделя"));

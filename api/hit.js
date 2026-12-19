@@ -1,6 +1,7 @@
 import * as L from "./_stats.js";
 import * as D from "./_device.js";
 import * as X from "./_extra.js";
+import * as G from "./_guard.js";
 const { chats, PANEL, redis } = L;
 // Отчёт о посетителях в Telegram: новый посетитель (с устройства, города и источника) и клики «Позвонить» / WhatsApp / чат.
 // Telegram: TG_BOT_TOKEN (TG_CHAT_ID необязателен: отчёты уходят тому, кто последним написал боту /start). Панель ventas-group.vercel.app/stats/: база Upstash Redis (KV_REST_API_URL, KV_REST_API_TOKEN).
@@ -57,13 +58,19 @@ export default async function handler(req, res) {
   const kind = /iPad|Tablet/.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua)) ? "Планшет" : /Mobi|iPhone|Android/.test(ua) ? "Телефон" : "Компьютер";
   const mdl = D.model(ua, b);
   const time = new Date().toLocaleString("ru-RU", { timeZone: "Asia/Almaty", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+  // защита от скликивания: переход с рекламы (ad) и уход с сайта (adx) — без уведомлений о посетителе, только проверка правил
+  if (b.t === "ad" || b.t === "adx") {
+    if (KVU && KVT) { try { await G.onAdEvent(b, G.clientIp(req), { city: where, dev: mdl + ", " + D.browser(ua) }); } catch (e) {} }
+    return done();
+  }
   // переходы с рекламы: IP для блокировки в Google Ads и счётчик переходов с одного IP за день
   const srcName = source(b.r, q, OWN), isAd = srcName === "Google Реклама";
-  const aip = s(String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || "").split(",")[0].trim(), 45);
+  const aip = G.clientIp(req);
   let adN = 0, banned = false;
   if (aip && KVU && KVT) {
     const day0 = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Almaty" });
-    const rr = await redis(isAd ? [["SISMEMBER", "ban", aip], ["INCR", "adip:" + day0 + ":" + aip], ["EXPIRE", "adip:" + day0 + ":" + aip, 172800]] : [["SISMEMBER", "ban", aip]]);
+    // переходы с рекламы считает защита от скликивания (событие ad), здесь только читаем счётчик
+    const rr = await redis(isAd ? [["SISMEMBER", "ban", aip], ["GET", "adip:" + day0 + ":" + aip]] : [["SISMEMBER", "ban", aip]]);
     if (rr) { banned = +rr[0] === 1; adN = isAd ? +rr[1] || 0 : 0; }
   }
   const lines = [
@@ -101,6 +108,7 @@ export default async function handler(req, res) {
         reply_markup: { inline_keyboard: [...(aip && !banned ? [[{ text: "Заблокировать IP в рекламе", callback_data: "ban:" + aip }]] : []), [+chat > 0 ? { text: "Панель статистики", web_app: { url: PANEL } } : { text: "Панель статистики", url: PANEL }]] } }),
     }).catch(() => {}));
   await Promise.all(jobs);
+  if (KVU && KVT && (t === "call" || t === "wa")) { try { await G.markLead(aip); } catch (e) {} }
   if (KVU && KVT && (t === "call" || t === "wa")) { try { await X.achieve(L, s(process.env.SITE_NAME || "ventasgroup.kz", 40), PANEL); } catch (e) {} }
   done();
 }

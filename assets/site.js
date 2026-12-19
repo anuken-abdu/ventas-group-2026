@@ -23,6 +23,9 @@ document.addEventListener('click',function(e){
 /* ---------- отчёты о посетителях: Telegram-бот и панель статистики ---------- */
 var API='https://ventas-group.vercel.app',T0=Date.now(),sent={},MDL='',OV='';
 try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues)navigator.userAgentData.getHighEntropyValues(['model','platformVersion']).then(function(v){MDL=(v&&v.model)||'';OV=(v&&v.platformVersion)||'';}).catch(function(){});}catch(e){}
+/* id устройства для защиты от скликивания: случайный, без личных данных, хранится в браузере */
+var DID='';try{DID=localStorage.getItem('_vgd')||'';if(!/^[a-z0-9]{16}$/.test(DID)){DID=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/g,'').slice(0,16);localStorage.setItem('_vgd',DID);}}catch(e){}
+var HUMAN=false;
 function hit(t){
   try{
     if(navigator.webdriver||!/(^|\.)ventasgroup\.kz$|^ventas-group\.vercel\.app$/.test(location.hostname))return;
@@ -33,7 +36,7 @@ function hit(t){
     ['gclid','gbraid','wbraid','utm_source','utm_campaign','source'].forEach(function(k){var v=u.get(k);if(v)q[k]=v.slice(0,80);});
     if(t==='pv')st.setItem('_h1q',JSON.stringify({q:q,r:document.referrer||''}));
     var first={};try{first=JSON.parse(st.getItem('_h1q')||'{}');}catch(e){}
-    var data=JSON.stringify({t:t,p:location.pathname,r:first.r||document.referrer||'',q:first.q||q,n:+ls.getItem('_h1n')||1,d:t==='pv'?0:Math.round((Date.now()-T0)/1000),m:MDL.slice(0,60),ov:OV.slice(0,12),sw:screen.width,sh:screen.height,dpr:window.devicePixelRatio||1,tp:navigator.maxTouchPoints||0});
+    var data=JSON.stringify({t:t,p:location.pathname,r:first.r||document.referrer||'',q:first.q||q,n:+ls.getItem('_h1n')||1,d:t==='pv'?0:Math.round((Date.now()-T0)/1000),m:MDL.slice(0,60),ov:OV.slice(0,12),sw:screen.width,sh:screen.height,dpr:window.devicePixelRatio||1,tp:navigator.maxTouchPoints||0,did:DID});
     if(navigator.sendBeacon)navigator.sendBeacon(API+'/api/hit/',new Blob([data],{type:'text/plain;charset=UTF-8'}));
     else fetch(API+'/api/hit/',{method:'POST',headers:{'content-type':'text/plain;charset=UTF-8'},body:data,keepalive:true});
   }catch(e){}
@@ -47,12 +50,28 @@ VG.hit=hit;
     if(e.type==='mousemove'&&++moves<4)return;
     if(e.type==='scroll'&&(window.scrollY||0)<30)return;
     if(Date.now()-T0<600)return;
-    done=true;evs.forEach(function(n){window.removeEventListener(n,human,true);});
+    done=true;HUMAN=true;evs.forEach(function(n){window.removeEventListener(n,human,true);});
     hit('pv');
   }
   evs.forEach(function(n){window.addEventListener(n,human,{capture:true,passive:true});});
 })();
 window.addEventListener('appinstalled',function(){hit('app');});
+/* защита от скликивания: переход с рекламы отмечается сразу при загрузке, а при уходе — время на сайте и были ли действия */
+(function(){
+  try{
+    if(navigator.webdriver||!/(^|\.)ventasgroup\.kz$|^ventas-group\.vercel\.app$/.test(location.hostname))return;
+    var u=new URLSearchParams(location.search),g=u.get('gclid')||u.get('gbraid')||u.get('wbraid');
+    if(!g)return;
+    var st=window.sessionStorage,key='_vga'+g.slice(-24);
+    if(st.getItem(key))return;st.setItem(key,'1');
+    function send(o){var data=JSON.stringify(o);if(navigator.sendBeacon)navigator.sendBeacon(API+'/api/hit/',new Blob([data],{type:'text/plain;charset=UTF-8'}));else fetch(API+'/api/hit/',{method:'POST',headers:{'content-type':'text/plain;charset=UTF-8'},body:data,keepalive:true});}
+    send({t:'ad',p:location.pathname,q:{gclid:g.slice(0,80)},did:DID,m:MDL.slice(0,60),sw:screen.width,sh:screen.height,dpr:window.devicePixelRatio||1,tp:navigator.maxTouchPoints||0});
+    var left=false;
+    function leave(){if(left)return;left=true;send({t:'adx',d:Math.round((Date.now()-T0)/1000),h:HUMAN?1:0,did:DID,q:{gclid:g.slice(0,80)}});}
+    window.addEventListener('pagehide',leave);
+    document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')leave();});
+  }catch(e){}
+})();
 
 /* ---------- навбар, наверх, назад ---------- */
 var navbar=$('#navbar'),upBtn=$('#upBtn');
