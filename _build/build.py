@@ -62,6 +62,8 @@ def head(L, title, desc, canonical, alts, jsonld, css_v, preload=None):
     return f'''<!DOCTYPE html>
 <html lang="{L['html']}">
 <head>
+<script async src="https://www.googletagmanager.com/gtm.js?id={GTM}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>{E(title)}</title>

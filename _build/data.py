@@ -11,6 +11,8 @@ TELEGRAM = 'https://t.me/ventas_group'
 GA4 = 'G-JGHNCKLW8F'
 AW = 'AW-16876875188'
 AW_LABEL = 'AW-16876875188/PPubCNWt1YYcELTbwu8-'
+# тег Google из нового аккаунта Google Ads (AW-18645408599), ставится сразу после <head>
+GTM = 'GTM-NN85QQZ4'
 
 # code: папка в URL, hreflang, html lang, валюта отображения, локаль для Intl
 LANGS = [
