@@ -13,6 +13,8 @@ AW = 'AW-16876875188'
 AW_LABEL = 'AW-16876875188/PPubCNWt1YYcELTbwu8-'
 # тег Google из нового аккаунта Google Ads (AW-18645408599), ставится сразу после <head>
 GTM = 'GTM-NN85QQZ4'
+# конверсия «Контакт» нового аккаунта: клики «Позвонить» и WhatsApp (assets/site.js, trackLead)
+AW_NEW_LABEL = 'AW-18645408599/jyYrCOSFotAdENe26bpF'
 
 # code: папка в URL, hreflang, html lang, валюта отображения, локаль для Intl
 LANGS = [

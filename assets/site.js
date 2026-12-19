@@ -13,7 +13,7 @@ $$('.wa-link').forEach(function(a){
   var car=a.getAttribute('data-wa-car');
   a.href=waLink(car?T.wa_car.replace('{name}',car):T.wa_default);
 });
-function trackLead(){if(typeof gtag==='function')gtag('event','conversion',{'send_to':'AW-16876875188/PPubCNWt1YYcELTbwu8-','transport_type':'beacon'});}
+function trackLead(){if(typeof gtag!=='function')return;gtag('event','conversion',{'send_to':'AW-18645408599/jyYrCOSFotAdENe26bpF','value':1.0,'currency':'USD','transport_type':'beacon'});gtag('event','conversion',{'send_to':'AW-16876875188/PPubCNWt1YYcELTbwu8-','transport_type':'beacon'});}
 VG.trackLead=trackLead;
 document.addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('a[href*="wa.me/"], a[href^="tel:"]');
