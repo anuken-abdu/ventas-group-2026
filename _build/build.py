@@ -248,7 +248,7 @@ def footer(L, home, js_v):
     </div>
     <div class="footer-bot">
       <p>{t['footer_copy']}</p>
-      <p>{t['footer_dev']} — <a href="https://www.anuken.kz/" target="_blank" rel="noopener">Anuken</a></p>
+      <p>{t['footer_dev']} <a href="https://www.anuken.kz/" target="_blank" rel="noopener">Anuken</a></p>
     </div>
   </div>
 </footer>
