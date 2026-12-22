@@ -1,28 +1,60 @@
 {
+ "id": "/",
  "name": "Ventas Group — аренда авто с водителем",
  "short_name": "Ventas Group",
- "start_url": "/",
+ "description": "Аренда премиум автомобилей с водителем в Астане: автопарк с ценами, бронирование в WhatsApp и звонок в одно касание.",
+ "start_url": "/?source=app",
  "scope": "/",
  "display": "standalone",
- "background_color": "#0A0A0A",
+ "orientation": "portrait",
+ "background_color": "#000000",
  "theme_color": "#0A0A0A",
  "lang": "ru",
+ "dir": "ltr",
+ "categories": [
+  "travel",
+  "business"
+ ],
  "icons": [
   {
-   "src": "/images/icon-192.png",
+   "src": "/images/app-icon-192.png",
    "sizes": "192x192",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
   },
   {
-   "src": "/images/icon-512.png",
+   "src": "/images/app-icon-512.png",
    "sizes": "512x512",
-   "type": "image/png"
+   "type": "image/png",
+   "purpose": "any"
   },
   {
-   "src": "/images/icon-512.png",
+   "src": "/images/app-icon-maskable-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Автопарк",
+   "url": "/?source=app#fleet",
+   "icons": [
+    {
+     "src": "/images/app-icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Контакты",
+   "url": "/?source=app#contacts",
+   "icons": [
+    {
+     "src": "/images/app-icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
   }
  ]
 }

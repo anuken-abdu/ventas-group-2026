@@ -39,6 +39,11 @@ def car_url(L, car, absolute=False):
     return (SITE + u) if absolute else u
 
 
+def app_url(L, absolute=False):
+    u = '/' + L['path'] + 'app/'
+    return (SITE + u) if absolute else u
+
+
 def nl2br(s):
     return '<br>'.join(E(x) for x in s.split('\n'))
 
@@ -72,7 +77,7 @@ def head(L, title, desc, canonical, alts, jsonld, css_v, preload=None):
 <link rel="canonical" href="{canonical}" />
 {links}<meta name="theme-color" content="#0A0A0A" />
 <link rel="icon" href="/images/icon-192.png" type="image/png" />
-<link rel="apple-touch-icon" href="/images/icon-192.png" />
+<link rel="apple-touch-icon" href="/images/app-icon-180.png" />
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="alternate" type="text/plain" title="LLM summary" href="/llms.txt" />
 <meta property="og:type" content="website" />
@@ -131,6 +136,7 @@ def navbar(L, alts, home):
     <li><a href="{home_url(L)}" class="d-link">{t['nav_home']}</a></li>
     <li><button class="d-toggle" id="dFleetBtn"><span>{t['nav_fleet']}</span>{ic('chev')}</button><div class="d-sub" id="dFleetSub">{sub}</div></li>
     {dl}
+    <li><a href="{app_url(L)}" class="d-link">{t['app_nav']}</a></li>
   </ul>
   <div class="drawer-bot">
     <div class="drawer-lang">{dlang}</div>
@@ -221,7 +227,8 @@ def footer(L, home, js_v):
     nav = ''.join(f'<a href="{h}#{a}">{t[k]}</a>' for a, k in [('fleet', 'nav_fleet'), ('services', 'nav_services'), ('about', 'nav_about'), ('partners', 'nav_partners'), ('faq', 'nav_faq'), ('contacts', 'nav_contacts')])
     keys = ['rate_note', 'rate_to_kzt', 'rate_to_cur', 'rate_wait', 'rate_fail', 'cur_name_USD', 'cur_name_CNY', 'cur_name_JPY', 'cur_name_KZT',
             'chat_title', 'chat_sub', 'chat_hello', 'chat_ph', 'chat_send', 'chat_new', 'chat_wa', 'chat_err', 'chat_note', 'chips', 'close_aria',
-            'wa_default', 'wa_car', 'specs_show', 'specs_hide', 'price_hour', 'price_transfer', 'price_day', 'chat_more', 'book']
+            'wa_default', 'wa_car', 'specs_show', 'specs_hide', 'price_hour', 'price_transfer', 'price_day', 'chat_more', 'book',
+            'app_done', 'app_ios_hint', 'app_inapp', 'app_manual']
     cfg = dict(lang=L['code'], cur=L['cur'], locale=L['locale'], wa=WA, home=home_url(L), cv=ver('assets/chat.js'), t={k: t[k] for k in keys},
                cars=[dict(s=c['slug'], n=c['name'], k=[c['tab'], c['name']], img=f'/images/th/{c["pre"]}-01.jpg', p=c['p'], u=car_url(L, c), x=c['pax']) for c in CARS])
     return f'''<footer class="footer">
@@ -231,7 +238,7 @@ def footer(L, home, js_v):
         <img src="/images/logo.png" alt="Ventas Group" class="footer-logo" loading="lazy" width="122" height="42" />
         <p>{t['footer_tag']}</p>
       </div>
-      <nav class="footer-nav">{nav}</nav>
+      <nav class="footer-nav">{nav}<a href="{app_url(L)}">{t['app_nav']}</a></nav>
       <div class="footer-soc">
         <a href="{INSTAGRAM}" target="_blank" rel="noopener" aria-label="Instagram">{ic('ig')}</a>
         <a href="#" class="wa-link" target="_blank" rel="noopener" aria-label="WhatsApp">{ic('wa')}</a>
@@ -466,6 +473,75 @@ def build_car(L, car, css_v, js_v):
     write(L['path'] + 'cars/' + car['slug'] + '/index.html', body)
 
 
+def build_qr():
+    import qrcode, qrcode.image.svg
+    for L in LANGS:
+        q = qrcode.QRCode(border=2, error_correction=qrcode.constants.ERROR_CORRECT_M, image_factory=qrcode.image.svg.SvgPathFillImage)
+        q.add_data(app_url(L, True)); q.make(fit=True)
+        svg = q.make_image().to_string(encoding='unicode')
+        write(f'images/app-qr-{L["code"]}.svg', svg)
+
+
+def build_app(L, css_v, js_v):
+    t = I[L['code']]
+    alts = [(a, app_url(a, True)) for a in LANGS]
+    url = app_url(L, True)
+    faq = [(q, E(a)) for q, a in t['app_faq']]
+    ld = {'@context': 'https://schema.org', '@graph': [
+        org_ld(L),
+        {'@type': 'MobileApplication', 'name': 'Ventas Group', 'url': url, 'description': t['app_meta_desc'], 'operatingSystem': 'Android, iOS',
+         'applicationCategory': 'TravelApplication', 'image': SITE + '/images/app-icon-512.png', 'inLanguage': [a['hreflang'] for a in LANGS],
+         'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'KZT'}, 'publisher': {'@id': SITE + '/#org'}},
+        {'@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': 'Ventas Group', 'item': home_url(L, True)},
+            {'@type': 'ListItem', 'position': 2, 'name': t['app_nav'], 'item': url}]},
+        faq_ld(faq),
+    ]}
+    feats = ''.join(f'<li>{ic("check")}<span>{E(x)}</span></li>' for x in t['app_f'])
+    body = head(L, t['app_meta_title'], t['app_meta_desc'], url, alts, ld, css_v) + navbar(L, alts, False) + f"""
+<main class="car-page app-page">
+  <div class="container">
+    <div class="crumbs">
+      <a href="{home_url(L)}" class="back-btn" data-back>{ic('left')}<span>{t['back']}</span></a>
+      <ol><li><a href="{home_url(L)}">Ventas Group</a></li><li>{t['app_nav']}</li></ol>
+    </div>
+    <section class="app-hero">
+      <div>
+        <h1 class="sec-title">{E(t['app_h1'])}</h1>
+        <p class="app-lead">{E(t['app_lead'])}</p>
+        <div class="app-btns">
+          <button class="btn btn-gold" type="button" data-install>{ic('down')}<span>{E(t['app_btn'])}</span></button>
+          <a class="btn btn-ghost" href="#how"><span>{E(t['app_how'])}</span></a>
+        </div>
+        <p class="app-st" data-app-status role="status" aria-live="polite" hidden></p>
+      </div>
+      <div class="app-art" aria-hidden="true">
+        <img src="/images/app-icon-512.png" alt="" width="512" height="512" />
+      </div>
+    </section>
+  </div>
+  <section class="sec sec-alt" id="how">
+    <div class="container">
+      <div class="sec-head"><h2 class="sec-title">{E(t['app_how'])}</h2><p class="sec-desc">{E(t['app_how_d'])}</p></div>
+      <div class="app-g">
+        <div class="app-c" id="app-android"><h3>{E(t['app_and_t'])}</h3><p>{E(t['app_and_d'])}</p></div>
+        <div class="app-c" id="app-ios"><h3>{E(t['app_ios_t'])}</h3><p>{E(t['app_ios_d'])}</p></div>
+        <div class="app-c" id="app-pc"><h3>{E(t['app_pc_t'])}</h3><p>{E(t['app_pc_d'])}</p><img class="app-qr" src="/images/app-qr-{L['code']}.svg" width="180" height="180" alt="{E(t['app_qr_alt'])}" loading="lazy" /></div>
+      </div>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="container about-grid">
+      <div><h2 class="sec-title" style="font-size:clamp(22px,2.6vw,30px);margin-bottom:16px">{E(t['app_feat_t'])}</h2><ul class="list">{feats}</ul></div>
+      <div>{faq_html(faq)}</div>
+    </div>
+  </section>
+</main>
+{contacts(L)}
+""" + footer(L, False, js_v)
+    write(L['path'] + 'app/index.html', body)
+
+
 def write(rel, s):
     p = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -483,6 +559,10 @@ def build_meta():
                 links += f'<xhtml:link rel="alternate" hreflang="x-default" href="{alts[0][1]}"/>'
                 img = f'<image:image><image:loc>{SITE}/images/{(it["pre"] + "-01") if it else "hero-desktop"}.jpg</image:loc></image:image>'
                 urls.append(f'<url><loc>{u}</loc><lastmod>{TODAY}</lastmod><changefreq>{"weekly" if kind == "home" else "monthly"}</changefreq><priority>{"1.0" if kind == "home" else "0.8"}</priority>{links}{img}</url>')
+    for a in LANGS:
+        alts = [(b, app_url(b, True)) for b in LANGS]
+        links = ''.join(f'<xhtml:link rel="alternate" hreflang="{b["hreflang"]}" href="{v}"/>' for b, v in alts) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{alts[0][1]}"/>'
+        urls.append(f'<url><loc>{app_url(a, True)}</loc><lastmod>{TODAY}</lastmod><changefreq>monthly</changefreq><priority>0.5</priority>{links}</url>')
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + '\n'.join(urls) + '\n</urlset>\n')
 
     bots = ['Googlebot', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'YandexBot', 'DuckAssistBot', 'meta-externalagent', 'Bytespider', 'Baiduspider']
@@ -495,6 +575,7 @@ def build_meta():
         names[home_url(a)] = 'Главная' + ('' if a is LANGS[0] else ' (' + a['code'].upper() + ')')
         for c in CARS:
             names[car_url(a, c)] = c['name'] + ('' if a is LANGS[0] else ' (' + a['code'].upper() + ')')
+        names[app_url(a)] = 'Приложение' + ('' if a is LANGS[0] else ' (' + a['code'].upper() + ')')
     write('stats/index.html', open(os.path.join(ROOT, '_build', 'stats.html'), encoding='utf-8').read().replace('/*PAGES*/{}', json.dumps(names, ensure_ascii=False)))
 
     ru = I['ru']; en = I['en']
@@ -532,10 +613,15 @@ def build_meta():
                          desc=ru[c['desc']], features=[ru[k] for _, k in c['sp'][2:]], url={a['code']: car_url(a, c, True) for a in LANGS}) for c in CARS])
     write('api/_kb.js', '// Сгенерировано _build/build.py — не редактировать вручную\nexport const KB = ' + json.dumps(kb, ensure_ascii=False, indent=1) + ';\n')
 
-    man = dict(name='Ventas Group — аренда авто с водителем', short_name='Ventas Group', start_url='/', scope='/', display='standalone',
-               background_color='#0A0A0A', theme_color='#0A0A0A', lang='ru',
-               icons=[dict(src='/images/icon-192.png', sizes='192x192', type='image/png'), dict(src='/images/icon-512.png', sizes='512x512', type='image/png'),
-                      dict(src='/images/icon-512.png', sizes='512x512', type='image/png', purpose='maskable')])
+    man = dict(id='/', name='Ventas Group — аренда авто с водителем', short_name='Ventas Group',
+               description='Аренда премиум автомобилей с водителем в Астане: автопарк с ценами, бронирование в WhatsApp и звонок в одно касание.',
+               start_url='/?source=app', scope='/', display='standalone', orientation='portrait',
+               background_color='#000000', theme_color='#0A0A0A', lang='ru', dir='ltr', categories=['travel', 'business'],
+               icons=[dict(src='/images/app-icon-192.png', sizes='192x192', type='image/png', purpose='any'),
+                      dict(src='/images/app-icon-512.png', sizes='512x512', type='image/png', purpose='any'),
+                      dict(src='/images/app-icon-maskable-512.png', sizes='512x512', type='image/png', purpose='maskable')],
+               shortcuts=[dict(name=I['ru']['nav_fleet'], url='/?source=app#fleet', icons=[dict(src='/images/app-icon-192.png', sizes='192x192')]),
+                          dict(name=I['ru']['nav_contacts'], url='/?source=app#contacts', icons=[dict(src='/images/app-icon-192.png', sizes='192x192')])])
     write('manifest.webmanifest', json.dumps(man, ensure_ascii=False, indent=1))
 
 
@@ -545,8 +631,10 @@ def main():
         build_home(L, css_v, js_v)
         for c in CARS:
             build_car(L, c, css_v, js_v)
+        build_app(L, css_v, js_v)
+    build_qr()
     build_meta()
-    print('ok', len(LANGS) * (1 + len(CARS)), 'pages')
+    print('ok', len(LANGS) * (2 + len(CARS)), 'pages')
 
 
 if __name__ == '__main__':

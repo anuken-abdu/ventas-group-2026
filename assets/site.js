@@ -56,6 +56,28 @@ VG.hit=hit;
   evs.forEach(function(n){window.addEventListener(n,human,{capture:true,passive:true});});
 })();
 window.addEventListener('appinstalled',function(){hit('app');});
+/* ---------- приложение на телефоне: service worker и кнопка установки ---------- */
+if('serviceWorker' in navigator&&/(^|\.)ventasgroup\.kz$|^ventas-group\.vercel\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});
+}
+var DEFER=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();DEFER=e;});
+window.addEventListener('appinstalled',function(){try{if(typeof gtag==='function')gtag('event','app_install');}catch(e){}});
+(function(){
+  var btn=$('[data-install]');if(!btn)return;
+  var st=$('[data-app-status]');
+  function say(s){if(st){st.textContent=s;st.hidden=false;}}
+  var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var card=$(ios?'#app-ios':(/android/i.test(ua)?'#app-android':'#app-pc'));if(card)card.classList.add('on');
+  var inApp=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(inApp){btn.hidden=true;say(T.app_inapp);return;}
+  btn.addEventListener('click',function(){
+    if(DEFER){var d=DEFER;DEFER=null;d.prompt();if(d.userChoice)d.userChoice.then(function(r){if(r&&r.outcome==='accepted'){say(T.app_done);btn.hidden=true;}}).catch(function(){});return;}
+    say(ios?T.app_ios_hint:T.app_manual);
+    var c=$(ios?'#app-ios':'#how');if(c)c.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  window.addEventListener('appinstalled',function(){say(T.app_done);btn.hidden=true;});
+})();
 /* защита от скликивания: переход с рекламы отмечается сразу при загрузке, а при уходе — время на сайте и были ли действия */
 (function(){
   try{

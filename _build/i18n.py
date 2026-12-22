@@ -403,6 +403,113 @@ for _l in ('ru', 'kz', 'en'):
         if _k not in ('og_locale',):
             I[_l][_k] = _typo(I[_l][_k])
 
+
+# ---------------------------------------------------------------- страница приложения (/app/)
+APP = {}
+APP['ru'] = dict(
+app_nav='Приложение',
+app_meta_title='Приложение Ventas Group — аренда авто с водителем в Астане',
+app_meta_desc='Бесплатное приложение Ventas Group для Android и iPhone: автопарк с ценами, бронирование в WhatsApp и звонок в одно касание. Установка с сайта, без Play Маркета и App Store.',
+app_h1='Приложение Ventas Group',
+app_lead='Автомобили с водителем в Астане всегда под рукой: автопарк с ценами, бронирование в WhatsApp и звонок в одно касание.',
+app_btn='Установить приложение', app_how='Как установить',
+app_how_d='Меньше минуты, без Play Маркета и App Store: установка идёт прямо с сайта.',
+app_and_t='Android', app_and_d='Откройте эту страницу в Chrome и нажмите «Установить приложение». Если окно установки не появилось, откройте меню браузера (три точки справа вверху) и выберите «Установить приложение» или «Добавить на главный экран».',
+app_ios_t='iPhone и iPad', app_ios_d='Откройте страницу в Safari, нажмите «Поделиться» внизу экрана (квадрат со стрелкой вверх), выберите «На экран „Домой“» и нажмите «Добавить».',
+app_pc_t='С компьютера', app_pc_d='Наведите камеру телефона на QR-код: откроется эта страница, дальше установка в одно касание.',
+app_qr_alt='QR-код для установки приложения Ventas Group',
+app_feat_t='Что в приложении',
+app_f=['Весь автопарк с ценами за час, трансфер и день', 'Бронирование в WhatsApp и звонок одним касанием', 'ИИ-консультант подберёт автомобиль под поездку', 'Пять языков, цены в тенге, долларах, юанях и иенах', 'Открывается на весь экран и работает даже при слабом интернете'],
+app_faq=[('Это платно?', 'Нет, приложение бесплатное.'), ('Сколько места займёт?', 'Меньше мегабайта. Приложение не просит доступ к контактам, фото или геолокации.'), ('Как обновлять?', 'Ничего делать не нужно: приложение обновляется само вместе с сайтом.'), ('Как удалить?', 'Как обычное приложение: удерживайте иконку Ventas Group и выберите «Удалить».')],
+app_done='Приложение установлено. Иконка Ventas Group появилась на главном экране.',
+app_ios_hint='На iPhone установка идёт через Safari: нажмите «Поделиться», затем «На экран „Домой“».',
+app_inapp='Вы уже в приложении Ventas Group.',
+app_manual='Если окно установки не появилось, откройте меню браузера и выберите «Установить приложение».',
+)
+APP['kz'] = dict(
+app_nav='Қосымша',
+app_meta_title='Ventas Group қосымшасы — Астанада жүргізушісі бар көлік жалға алу',
+app_meta_desc='Android және iPhone үшін тегін Ventas Group қосымшасы: бағалары бар автопарк, WhatsApp арқылы брондау және бір түртумен қоңырау. Play Market пен App Store қажет емес, сайттан орнатылады.',
+app_h1='Ventas Group қосымшасы',
+app_lead='Астанадағы жүргізушісі бар көліктер әрдайым қол астында: бағалары бар автопарк, WhatsApp арқылы брондау және бір түртумен қоңырау.',
+app_btn='Қосымшаны орнату', app_how='Қалай орнату керек',
+app_how_d='Бір минуттан аз уақыт, Play Market пен App Store қажет емес: орнату тікелей сайттан жүреді.',
+app_and_t='Android', app_and_d='Осы бетті Chrome-да ашып, «Қосымшаны орнату» түймесін басыңыз. Орнату терезесі шықпаса, браузер мәзірін (жоғарғы оң жақтағы үш нүкте) ашып, «Қосымшаны орнату» немесе «Басты экранға қосу» тармағын таңдаңыз.',
+app_ios_t='iPhone және iPad', app_ios_d='Бетті Safari-де ашып, экранның төменгі жағындағы «Бөлісу» түймесін (жоғары бағытталған көрсеткісі бар шаршы) басыңыз, «Басты экранға» тармағын таңдап, «Қосу» түймесін басыңыз.',
+app_pc_t='Компьютерден', app_pc_d='Телефон камерасын QR-кодқа бағыттаңыз: осы бет ашылады, әрі қарай бір түртумен орнатасыз.',
+app_qr_alt='Ventas Group қосымшасын орнатуға арналған QR-код',
+app_feat_t='Қосымшада не бар',
+app_f=['Сағатқа, трансферге және күнге бағалары бар бүкіл автопарк', 'WhatsApp арқылы брондау және бір түртумен қоңырау', 'ЖИ-кеңесші сапарыңызға сай көлік таңдап береді', 'Бес тіл, бағалар теңге, доллар, юань және иенамен', 'Толық экранда ашылады, әлсіз интернетте де жұмыс істейді'],
+app_faq=[('Бұл ақылы ма?', 'Жоқ, қосымша тегін.'), ('Қанша орын алады?', 'Бір мегабайттан аз. Қосымша контактілерге, фотоларға немесе геолокацияға рұқсат сұрамайды.'), ('Қалай жаңартамын?', 'Ештеңе істеудің қажеті жоқ: қосымша сайтпен бірге өзі жаңарады.'), ('Қалай өшіремін?', 'Кәдімгі қосымша сияқты: Ventas Group белгішесін басып тұрып, «Жою» тармағын таңдаңыз.')],
+app_done='Қосымша орнатылды. Ventas Group белгішесі басты экранда пайда болды.',
+app_ios_hint='iPhone-да орнату Safari арқылы жүреді: «Бөлісу» түймесін, содан кейін «Басты экранға» тармағын басыңыз.',
+app_inapp='Сіз Ventas Group қосымшасындасыз.',
+app_manual='Орнату терезесі шықпаса, браузер мәзірін ашып, «Қосымшаны орнату» тармағын таңдаңыз.',
+)
+APP['en'] = dict(
+app_nav='App',
+app_meta_title='Ventas Group app — chauffeur car rental in Astana',
+app_meta_desc='Free Ventas Group app for Android and iPhone: the fleet with prices, WhatsApp booking and one-tap calls. Installs straight from the website, no Google Play or App Store needed.',
+app_h1='Ventas Group app',
+app_lead='Chauffeur-driven cars in Astana always at hand: the full fleet with prices, WhatsApp booking and one-tap calls.',
+app_btn='Install the app', app_how='How to install',
+app_how_d='Takes less than a minute. No Google Play or App Store: it installs straight from the website.',
+app_and_t='Android', app_and_d='Open this page in Chrome and tap “Install the app”. If the install prompt does not appear, open the browser menu (three dots, top right) and choose “Install app” or “Add to Home screen”.',
+app_ios_t='iPhone and iPad', app_ios_d='Open this page in Safari, tap Share at the bottom of the screen (the square with an up arrow), choose “Add to Home Screen” and tap Add.',
+app_pc_t='On a computer', app_pc_d='Point your phone camera at the QR code: this page opens on your phone and installs in one tap.',
+app_qr_alt='QR code to install the Ventas Group app',
+app_feat_t='What the app does',
+app_f=['The full fleet with hourly, transfer and daily prices', 'Book on WhatsApp or call in one tap', 'An AI assistant picks the right car for your trip', 'Five languages, prices in tenge, dollars, yuan and yen', 'Opens full screen and works even on a weak connection'],
+app_faq=[('Is it free?', 'Yes, the app is free.'), ('How much space does it take?', 'Less than a megabyte. The app does not ask for access to your contacts, photos or location.'), ('How do I update it?', 'Nothing to do: the app updates itself along with the website.'), ('How do I remove it?', 'Like any app: press and hold the Ventas Group icon and choose Remove.')],
+app_done='The app is installed. The Ventas Group icon is now on your home screen.',
+app_ios_hint='On iPhone, install through Safari: tap Share, then “Add to Home Screen”.',
+app_inapp='You are already in the Ventas Group app.',
+app_manual='If the install prompt does not appear, open the browser menu and choose “Install app”.',
+)
+APP['zh'] = dict(
+app_nav='应用',
+app_meta_title='Ventas Group 应用 — 阿斯塔纳带司机租车',
+app_meta_desc='免费的 Ventas Group 应用，支持 Android 和 iPhone：车队与价格、WhatsApp 预订、一键拨打电话。直接从网站安装，无需 Google Play 或 App Store。',
+app_h1='Ventas Group 应用',
+app_lead='阿斯塔纳带司机的高端用车随时在手：完整车队与价格、WhatsApp 预订、一键拨打电话。',
+app_btn='安装应用', app_how='如何安装',
+app_how_d='不到一分钟，无需 Google Play 或 App Store，直接从网站安装。',
+app_and_t='Android', app_and_d='在 Chrome 中打开本页面，点击“安装应用”。如果没有出现安装窗口，请打开浏览器菜单（右上角三个点），选择“安装应用”或“添加到主屏幕”。',
+app_ios_t='iPhone 和 iPad', app_ios_d='在 Safari 中打开本页面，点击屏幕底部的“分享”按钮（带向上箭头的方框），选择“添加到主屏幕”，然后点击“添加”。',
+app_pc_t='在电脑上', app_pc_d='用手机相机扫描二维码，即可在手机上打开本页面，一键安装。',
+app_qr_alt='安装 Ventas Group 应用的二维码',
+app_feat_t='应用功能',
+app_f=['完整车队，按小时、接送和整天计价', 'WhatsApp 预订，一键拨打电话', 'AI 顾问为您的行程挑选合适的车辆', '五种语言，价格以坚戈、美元、人民币和日元显示', '全屏打开，网络不佳时也能使用'],
+app_faq=[('需要付费吗？', '不需要，应用免费。'), ('占用多少空间？', '不到 1 MB。应用不会请求访问通讯录、照片或位置。'), ('如何更新？', '无需操作，应用会随网站自动更新。'), ('如何删除？', '与普通应用相同：长按 Ventas Group 图标并选择“删除”。')],
+app_done='应用已安装，Ventas Group 图标已出现在主屏幕上。',
+app_ios_hint='在 iPhone 上请通过 Safari 安装：点击“分享”，然后选择“添加到主屏幕”。',
+app_inapp='您已在 Ventas Group 应用中。',
+app_manual='如果没有出现安装窗口，请打开浏览器菜单并选择“安装应用”。',
+)
+APP['ja'] = dict(
+app_nav='アプリ',
+app_meta_title='Ventas Group アプリ — アスタナの運転手付きハイヤー',
+app_meta_desc='Android と iPhone に対応した無料の Ventas Group アプリ：料金付きの車両一覧、WhatsApp での予約、ワンタップ電話。Google Play や App Store は不要で、サイトから直接インストールできます。',
+app_h1='Ventas Group アプリ',
+app_lead='アスタナの運転手付きプレミアムカーをいつでも手元に：料金付きの車両一覧、WhatsApp での予約、ワンタップ電話。',
+app_btn='アプリをインストール', app_how='インストール方法',
+app_how_d='1分もかかりません。Google Play や App Store は不要で、サイトから直接インストールできます。',
+app_and_t='Android', app_and_d='このページを Chrome で開き、「アプリをインストール」をタップしてください。インストール画面が表示されない場合は、ブラウザのメニュー（右上の3つの点）を開き、「アプリをインストール」または「ホーム画面に追加」を選んでください。',
+app_ios_t='iPhone と iPad', app_ios_d='このページを Safari で開き、画面下部の共有ボタン（上向き矢印の付いた四角）をタップして「ホーム画面に追加」を選び、「追加」をタップしてください。',
+app_pc_t='パソコンから', app_pc_d='スマートフォンのカメラで QR コードを読み取ると、このページが開き、ワンタップでインストールできます。',
+app_qr_alt='Ventas Group アプリのインストール用 QR コード',
+app_feat_t='アプリでできること',
+app_f=['時間・送迎・1日料金付きの全車両', 'WhatsApp で予約、ワンタップで電話', 'AI コンシェルジュが旅程に合った車を提案', '5か国語対応、料金はテンゲ・ドル・人民元・円で表示', '全画面で開き、通信が弱い場所でも使えます'],
+app_faq=[('有料ですか？', 'いいえ、アプリは無料です。'), ('容量はどれくらいですか？', '1MB 未満です。連絡先、写真、位置情報へのアクセスは求めません。'), ('更新方法は？', '操作は不要です。アプリはサイトと一緒に自動で更新されます。'), ('削除するには？', '通常のアプリと同じく、Ventas Group のアイコンを長押しして「削除」を選んでください。')],
+app_done='アプリがインストールされました。ホーム画面に Ventas Group のアイコンが表示されています。',
+app_ios_hint='iPhone では Safari からインストールします：共有ボタンをタップし、「ホーム画面に追加」を選んでください。',
+app_inapp='すでに Ventas Group アプリを使用中です。',
+app_manual='インストール画面が表示されない場合は、ブラウザのメニューから「アプリをインストール」を選んでください。',
+)
+for _l, _d in APP.items():
+    assert set(_d) == set(APP['ru']), _l
+    I[_l].update(_d)
+
 # Казахский/англ. и т. п. — проверка, что ключи совпадают
 _base = set(I['ru'])
 for _l, _d in I.items():
